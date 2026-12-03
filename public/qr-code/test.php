@@ -22,7 +22,8 @@ function getCurl($url, $post = 0, $cookie = 0, $header = 0, $nobaody = 0)
     $klsf[] = 'Accept-Language:zh-cn';
     //$klsf[] = 'Content-Type:application/json';
     $klsf[] = 'User-Agent:Mozilla/5.0 (iPhone; CPU iPhone OS 11_2_1 like Mac OS X) AppleWebKit/604.4.7 (KHTML, like Gecko) Mobile/15C153 MicroMessenger/6.6.1 NetType/WIFI Language/zh_CN';
-    $klsf[] = 'Referer:https://servicewechat.com/wx7c8d593b2c3a7703/5/page-frame.html';
+    // 注：原项目此处硬编码了第三方小程序 AppID 作 Referer，已移除（无实际作用且属他人凭据）
+    $klsf[] = 'Referer:https://servicewechat.com/';
     curl_setopt($ch, CURLOPT_HTTPHEADER, $klsf);
     if ($post) {
         curl_setopt($ch, CURLOPT_POST, 1);
