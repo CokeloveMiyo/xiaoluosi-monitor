@@ -129,11 +129,19 @@
 
 ---
 
-## 监控端 APK 下载
+## 下载
+
+| 文件 | 下载地址 | 说明 |
+|---|---|---|
+| **安卓监控端 APK** | [Releases](https://github.com/CokeloveMiyo/xiaoluosi-monitor/releases/latest) → `xiaoluosi-monitor-android-v1.0.0.apk` | Android 7.0+，装在收款的手机上 |
+| **服务端部署包** | [Releases](https://github.com/CokeloveMiyo/xiaoluosi-monitor/releases/latest) → `xiaoluosi-monitor-server-v1.0.0.zip` | 含一键安装向导，直接上传到服务器 / 虚拟主机 |
+
+APK 备用下载（国内访问 GitHub 慢时用）：
 
 - 蓝奏云：<https://wwbpk.lanzoub.com/iKbzf4hnfe8h>
 - 提取码：`8888`
-- 后台「监控端设置」页面点击「下载监控端」也会弹出同样的下载地址
+
+> 后台「监控端设置」页面点击「下载监控端」也会弹出蓝奏云地址。
 
 ---
 
