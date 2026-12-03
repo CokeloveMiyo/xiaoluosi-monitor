@@ -1,0 +1,139 @@
+<div class="layui-form" action="">
+
+    <div class="layui-form-item">
+        <label class="layui-form-label">监控端状态</label>
+        <div class="layui-input-block">
+            <input type="text" id="jkstate" value="" lay-verify="required" placeholder="监控端状态" autocomplete="off" readonly class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">最后心跳</label>
+        <div class="layui-input-block">
+            <input type="text" id="lastheart" lay-verify="required" placeholder="最后心跳时间" autocomplete="off" readonly class="layui-input">
+        </div>
+    </div>
+
+    <div class="layui-form-item">
+        <label class="layui-form-label">最后收款</label>
+        <div class="layui-input-block">
+            <input type="text" id="lastpay" lay-verify="required" placeholder="最后收款时间" autocomplete="off" readonly class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">配置数据</label>
+        <div class="layui-input-block">
+            <input type="text" id="input" lay-verify="required" placeholder="手动配置数据" autocomplete="off" readonly class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">配置二维码</label>
+        <div class="layui-input-block">
+            <img id="pzqrcode">
+        </div>
+    </div>
+
+
+    <div class="layui-form-item" style="text-align: right">
+        <button class="layui-btn" onclick="showApkDownload()">下载监控端</button>
+    </div>
+
+
+    <!--<div class="layui-form-item layui-form-text">-->
+        <!--<label class="layui-form-label">设置进入网站的提示</label>-->
+        <!--<div class="layui-input-block">-->
+            <!--<textarea placeholder="请输入公告内容" id="xz" class="layui-textarea"></textarea>-->
+        <!--</div>-->
+    <!--</div>-->
+    <!--<div class="layui-form-item">-->
+        <!--<button class="layui-btn" onclick="editxz()">保存</button>-->
+    <!--</div>-->
+</div>
+
+<script>
+    function formatDate(now) {
+        if (now==0) {
+            return "无";
+        }
+        now = new Date(now*1000);
+        return now.getFullYear()
+            + "-" + (now.getMonth()>8?(now.getMonth()+1):"0"+(now.getMonth()+1))
+            + "-" + (now.getDate()>9?now.getDate():"0"+now.getDate())
+            + " " + (now.getHours()>9?now.getHours():"0"+now.getHours())
+            + ":" + (now.getMinutes()>9?now.getMinutes():"0"+now.getMinutes())
+            + ":" + (now.getSeconds()>9?now.getSeconds():"0"+now.getSeconds());
+
+    }
+    layui.use(['form','layer'], function(){
+        var table = layui.table,form = layui.form;
+
+        form.render();
+
+    });
+
+
+    $.post("admin/index/getSettings",function (data) {
+        console.log(data);
+        if (data.code==1){
+            if (data.data.jkstate == -1){
+                $("#jkstate").val("监控端未绑定，请您扫码绑定");
+            }else if (data.data.jkstate == 0){
+                $("#jkstate").val("监控端已掉线，请您检查App是否正常运行");
+            }else if (data.data.jkstate == 1){
+                $("#jkstate").val("运行正常");
+            }
+
+            $("#lastheart").val(formatDate(data.data.lastheart));
+            $("#lastpay").val(formatDate(data.data.lastpay));
+
+            var img = window.location.host+"/"+data.data.key;
+
+            $("#input").val(img);
+            $("#pzqrcode").attr("src","enQrcode?url="+img);
+        }
+    });
+
+    // 下载监控端弹窗：蓝奏云链接 + 提取码
+    var APK_URL = 'https://wwbpk.lanzoub.com/iKbzf4hnfe8h';
+    var APK_PWD = '8888';
+
+    function copyText(t, btn) {
+        function ok() {
+            var old = btn.innerText;
+            btn.innerText = '已复制';
+            setTimeout(function(){ btn.innerText = old; }, 1200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(t).then(ok);
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); ok(); } catch(e){}
+            document.body.removeChild(ta);
+        }
+    }
+
+    function showApkDownload() {
+        var lyr = (typeof layer !== 'undefined') ? layer : layui.layer;
+        var html = ''
+            + '<div style="padding:22px 24px;font-family:inherit">'
+            +   '<p style="font-size:13px;color:#666;margin-bottom:14px;text-pretty:pretty">监控端 APK 通过蓝奏云网盘下载。点击下方按钮打开下载页，输入提取码即可获取最新安装包。</p>'
+            +   '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
+            +     '<div style="flex:1;min-width:0;background:#f5f6f8;border-radius:8px;padding:10px 12px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;color:#1c1c1e">' + APK_URL + '</div>'
+            +     '<button type="button" onclick="copyText(\'' + APK_URL + '\', this)" style="flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #d9dce1;border-radius:8px;background:#fff;font-size:13px;color:#333;cursor:pointer">复制</button>'
+            +   '</div>'
+            +   '<div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">'
+            +     '<div style="flex:1;background:#f5f6f8;border-radius:8px;padding:10px 12px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#1c1c1e">提取码：<b style="color:#1c1c1e">' + APK_PWD + '</b></div>'
+            +     '<button type="button" onclick="copyText(\'' + APK_PWD + '\', this)" style="flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #d9dce1;border-radius:8px;background:#fff;font-size:13px;color:#333;cursor:pointer">复制</button>'
+            +   '</div>'
+            +   '<a href="' + APK_URL + '" target="_blank" style="display:block;height:44px;line-height:44px;text-align:center;border-radius:10px;background:#1e6fff;color:#fff;font-size:15px;font-weight:600;text-decoration:none">打开下载页</a>'
+            + '</div>';
+        lyr.open({
+            type: 1,
+            title: '下载监控端',
+            area: ['420px', 'auto'],
+            maxmin: false,
+            content: html
+        });
+    }
+</script>

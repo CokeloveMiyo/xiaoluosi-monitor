@@ -1,0 +1,643 @@
+/* ============================================================
+   V免签后台 · Aurora 苹果风格主题
+   设计语言：iOS / macOS — 浅色毛玻璃、圆角卡片、柔和阴影、
+   SF 字体栈、克制的强调色、细微动效。
+   用法：在 layui.css 之后引入本文件即可全局覆盖。
+   ============================================================ */
+
+:root {
+  /* iOS 系统色板 */
+  --ios-blue: #007aff;
+  --ios-blue-light: #e8f1ff;
+  --ios-green: #34c759;
+  --ios-green-light: #e6f8ec;
+  --ios-orange: #ff9500;
+  --ios-red: #ff3b30;
+  --ios-red-light: #ffe9e7;
+  --ios-purple: #af52de;
+  --ios-teal: #5ac8fa;
+  --ios-indigo: #5e5ce6;
+  --ios-pink: #ff2d55;
+
+  /* 中性色 */
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #1c1c1e;
+  --text-2: #3c3c43;
+  --text-3: #8e8e93;
+  --text-4: #aeafb4;
+  --sep: rgba(60, 60, 67, .10);
+  --sep-strong: rgba(60, 60, 67, .18);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .03);
+  --shadow: 0 6px 24px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .04);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .10), 0 4px 16px rgba(0, 0, 0, .06);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text",
+          "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 全局基调 ---------- */
+html, body {
+  font-family: var(--font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body {
+  background: var(--bg) !important;
+  color: var(--text);
+}
+
+/* 滚动条（WebKit） */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(60, 60, 67, .22);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(60, 60, 67, .38); }
+
+/* ============================================================
+   布局骨架
+   ============================================================ */
+.layui-layout-admin .layui-header {
+  background: rgba(255, 255, 255, .78) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--sep) !important;
+  height: 64px !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
+}
+.layui-layout-admin .layui-side {
+  background: transparent !important;
+  top: 64px;
+  width: 220px !important;
+  border-right: 1px solid var(--sep) !important;
+}
+.layui-layout-admin .layui-side .layui-side-scroll {
+  background: rgba(255, 255, 255, .55) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.layui-layout-admin .layui-body {
+  top: 64px !important;
+  left: 220px !important;
+  bottom: 0 !important;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+/* ---------- 顶栏品牌 ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding-left: 26px;
+}
+.brand-logo {
+  width: 36px; height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #5e5ce6, #007aff);
+  box-shadow: 0 4px 12px rgba(94, 92, 230, .32);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 20px;
+  animation: logo-float 6s ease-in-out infinite;
+}
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-4deg); }
+}
+.brand-name {
+  font-size: 19px; font-weight: 650; letter-spacing: -.4px;
+  color: var(--text);
+}
+.brand-name small {
+  display: block; font-size: 11px; font-weight: 400;
+  color: var(--text-3); letter-spacing: .3px; margin-top: 1px;
+}
+
+/* 顶栏右侧管理员 */
+.header .layui-nav { background: transparent !important; }
+.header .layui-nav .layui-nav-item > a {
+  color: var(--text-2) !important;
+  font-size: 14px;
+  padding: 0 26px 0 16px !important;
+  transition: color .2s;
+}
+.header .layui-nav .layui-nav-item > a:hover { color: var(--ios-blue) !important; }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff9500, #ff2d55);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; margin-right: 8px;
+  box-shadow: 0 2px 8px rgba(255, 45, 85, .28);
+  vertical-align: middle;
+}
+
+/* ============================================================
+   侧栏导航（iOS 分组列表风）
+   ============================================================ */
+.layui-side .layui-nav-tree {
+  background: transparent !important;
+  padding: 14px 12px !important;
+  width: 100% !important;
+}
+.layui-side .layui-nav-tree .layui-nav-item {
+  line-height: 44px !important;
+  margin-bottom: 3px;
+}
+.layui-side .layui-nav-tree .layui-nav-item > a {
+  height: 44px !important;
+  line-height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-2) !important;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background .22s, color .22s, transform .22s;
+  display: flex !important;
+  align-items: center;
+  gap: 11px;
+}
+.layui-side .layui-nav-tree .layui-nav-item > a:hover {
+  background: rgba(0, 122, 255, .07) !important;
+  color: var(--ios-blue) !important;
+  transform: translateX(2px);
+}
+.layui-side .layui-nav-tree .layui-nav-itemed > a {
+  color: var(--ios-blue) !important;
+  font-weight: 600;
+}
+/* 选中态：layui 默认把 #009688 青绿背景加在 LI 上，这里整体改为苹果浅蓝 */
+.layui-side .layui-nav-tree .layui-this,
+.layui-side .layui-nav-tree .layui-nav-item.layui-this,
+.layui-side .layui-nav-tree .layui-nav-itemed.layui-this {
+  background: rgba(0, 122, 255, .10) !important;
+  color: var(--ios-blue) !important;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 3px 0 0 var(--ios-blue);
+}
+.layui-side .layui-nav-tree .layui-this > a,
+.layui-side .layui-nav-tree .layui-this > a:hover,
+.layui-side .layui-nav-tree .layui-nav-itemed.layui-this > a {
+  background: transparent !important;
+  color: var(--ios-blue) !important;
+  font-weight: 600 !important;
+}
+.layui-side .layui-nav-tree .layui-nav-child dd.layui-this,
+.layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a {
+  background: rgba(0, 122, 255, .10) !important;
+  color: var(--ios-blue) !important;
+  font-weight: 600 !important;
+}
+/* 子菜单 */
+.layui-side .layui-nav-tree .layui-nav-child {
+  background: transparent !important;
+  padding: 2px 0 6px 0 !important;
+  margin: 0 !important;
+  border-radius: var(--radius-sm) !important;
+}
+.layui-side .layui-nav-tree .layui-nav-child dd a {
+  height: 38px !important;
+  line-height: 38px !important;
+  padding: 0 14px 0 42px !important;
+  border-radius: 8px !important;
+  color: var(--text-3) !important;
+  font-size: 13px;
+  transition: background .2s, color .2s;
+}
+.layui-side .layui-nav-tree .layui-nav-child dd a:hover {
+  background: rgba(0, 122, 255, .07) !important;
+  color: var(--ios-blue) !important;
+}
+/* 展开箭头 */
+.layui-side .layui-nav-tree .layui-nav-more {
+  border-top-color: var(--text-4) !important;
+  right: 16px !important;
+}
+.layui-side .layui-nav-itemed > .layui-nav-more {
+  border-bottom-color: var(--text-4) !important;
+}
+/* 菜单图标圆底 */
+.nav-ico {
+  width: 26px; height: 26px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; flex: none; color: #fff;
+}
+.nav-ico.blue   { background: linear-gradient(135deg, #5e5ce6, #007aff); }
+.nav-ico.green  { background: linear-gradient(135deg, #34c759, #30b0c7); }
+.nav-ico.orange { background: linear-gradient(135deg, #ff9500, #ffcc00); }
+.nav-ico.red    { background: linear-gradient(135deg, #ff3b30, #ff2d55); }
+.nav-ico.purple { background: linear-gradient(135deg, #af52de, #ff2d55); }
+/* 修复：layui 2.4.5 空数据表格的初始加载层不会自动移除，转圈图标永远盖在表格上 */
+.layui-table-init { display: none !important; }
+/* 空数据时表格主体给出高度与提示 */
+.layui-table-main { min-height: 42px; }
+
+.nav-ico.teal   { background: linear-gradient(135deg, #5ac8fa, #007aff); }
+.nav-ico.indigo { background: linear-gradient(135deg, #5856d6, #af52de); }
+.nav-ico.violet { background: linear-gradient(135deg, #5e5ce6, #bf5af2); }
+
+/* ============================================================
+   内容区容器 + 页面切换动效
+   ============================================================ */
+.site-demo .layui-main { margin: 0 !important; }
+#LAY_preview {
+  padding: 26px 30px 40px;
+  min-height: calc(100vh - 64px);
+}
+/* 内容区每次 .load 后的淡入上浮 */
+#LAY_preview > * { animation: view-enter .45s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 通用卡片 */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0, 0, 0, .03);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 17px; font-weight: 650; letter-spacing: -.3px;
+  margin: 0 0 18px; color: var(--text);
+  display: flex; align-items: center; gap: 9px;
+}
+.card-title .dot {
+  width: 4px; height: 18px; border-radius: 4px;
+  background: linear-gradient(180deg, #5e5ce6, #007aff);
+}
+.page-title {
+  font-size: 28px; font-weight: 700; letter-spacing: -.8px;
+  margin: 2px 0 22px; color: var(--text);
+}
+.page-subtitle {
+  font-size: 14px; color: var(--text-3); font-weight: 400;
+  margin: -16px 0 22px;
+}
+
+/* 子页面统一页头 */
+.sub-head {
+  margin: 2px 0 20px;
+  animation: view-enter .4s cubic-bezier(.2,.7,.3,1) both;
+}
+.sub-head-title {
+  font-size: 27px; font-weight: 700; letter-spacing: -.7px; color: var(--text);
+}
+.sub-head-sub {
+  font-size: 13px; color: var(--text-3); margin-top: 5px;
+}
+/* 表单类子页面放进白色卡片容器感 */
+#LAY_preview > .layui-form {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,.03);
+  padding: 26px 28px;
+}
+
+/* ============================================================
+   按钮（胶囊 + 渐变 + 微动效）
+   ============================================================ */
+.layui-btn {
+  border-radius: 10px !important;
+  font-family: var(--font) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 0 18px !important;
+  height: 38px !important;
+  line-height: 38px !important;
+  border: none !important;
+  background: var(--ios-blue) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(0, 122, 255, .22);
+  transition: transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s, filter .18s !important;
+  position: relative;
+  overflow: hidden;
+}
+.layui-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 122, 255, .30) !important;
+  color: #fff !important;
+}
+.layui-btn:active {
+  transform: translateY(0) scale(.97);
+  box-shadow: 0 2px 6px rgba(0, 122, 255, .2) !important;
+}
+/* 按钮变体 */
+.layui-btn-primary {
+  background: var(--card) !important;
+  color: var(--ios-blue) !important;
+  border: 1px solid var(--sep-strong) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.layui-btn-primary:hover { color: var(--ios-blue) !important; }
+.layui-btn-normal {
+  background: linear-gradient(135deg, #34c759, #30b0c7) !important;
+  box-shadow: 0 3px 10px rgba(52, 199, 89, .24) !important;
+}
+.layui-btn-warm {
+  background: linear-gradient(135deg, #ff9500, #ffcc00) !important;
+  box-shadow: 0 3px 10px rgba(255, 149, 0, .26) !important;
+}
+.layui-btn-danger {
+  background: linear-gradient(135deg, #ff3b30, #ff2d55) !important;
+  box-shadow: 0 3px 10px rgba(255, 59, 48, .24) !important;
+}
+.layui-btn-sm { height: 30px !important; line-height: 30px !important; padding: 0 12px !important; font-size: 12px !important; border-radius: 8px !important; }
+.layui-btn-xs { height: 24px !important; line-height: 24px !important; padding: 0 9px !important; font-size: 12px !important; border-radius: 6px !important; }
+.layui-btn-lg { height: 46px !important; line-height: 46px !important; font-size: 15px !important; border-radius: 12px !important; }
+
+/* ============================================================
+   表单（浮动标签质感 + focus 光晕）
+   ============================================================ */
+.layui-form-label {
+  color: var(--text-2) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 9px 12px !important;
+  line-height: 20px !important;
+  height: auto !important;
+  text-align: left !important;
+}
+.layui-form-pane .layui-form-label {
+  background: var(--bg) !important;
+  border-color: var(--sep) !important;
+  border-radius: 10px 0 0 10px !important;
+}
+.layui-input, .layui-select, .layui-textarea {
+  border: 1px solid var(--sep-strong) !important;
+  border-radius: 10px !important;
+  background: var(--card) !important;
+  color: var(--text) !important;
+  font-family: var(--font) !important;
+  font-size: 14px !important;
+  transition: border-color .2s, box-shadow .2s !important;
+  padding-left: 14px !important;
+}
+.layui-input:hover, .layui-select:hover, .layui-textarea:hover {
+  border-color: rgba(0, 122, 255, .4) !important;
+}
+.layui-input:focus, .layui-select:focus, .layui-textarea:focus {
+  border-color: var(--ios-blue) !important;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, .13) !important;
+}
+.layui-form-pane .layui-input-block,
+.layui-form-pane .layui-input-inline {
+  border-radius: 0 10px 10px 0 !important;
+}
+.layui-form-select dl {
+  border-radius: 10px !important;
+  border: 1px solid var(--sep) !important;
+  box-shadow: var(--shadow-lg) !important;
+  overflow: hidden;
+  padding: 4px !important;
+}
+.layui-form-select dl dd.layui-this {
+  background: var(--ios-blue) !important;
+  border-radius: 7px !important;
+}
+.layui-form-select dl dd:hover { background: var(--ios-blue-light) !important; border-radius: 7px !important; }
+.layui-form-checkbox span, .layui-form-radio span { font-family: var(--font) !important; }
+.layui-form-checkbox[lay-skin="primary"]:hover i,
+.layui-form-radio:hover > i { border-color: var(--ios-blue) !important; }
+.layui-form-checked[lay-skin="primary"] i {
+  border-color: var(--ios-blue) !important;
+  background: var(--ios-blue) !important;
+  border-radius: 6px !important;
+}
+
+/* ============================================================
+   表格（圆角卡片化）
+   ============================================================ */
+.layui-table {
+  font-family: var(--font) !important;
+  color: var(--text-2) !important;
+  background: var(--card) !important;
+}
+.layui-table-box {
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0, 0, 0, .03);
+}
+.layui-table thead th, .layui-table-header th {
+  background: #f7f7fa !important;
+  color: var(--text-3) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-color: var(--sep) !important;
+}
+.layui-table tbody tr { transition: background .18s !important; }
+.layui-table tbody tr:hover { background: rgba(0, 122, 255, .045) !important; }
+.layui-table td, .layui-table th { border-color: var(--sep) !important; }
+.layui-table-page {
+  background: var(--card) !important;
+  border-top: 1px solid var(--sep) !important;
+}
+.layui-table-tool {
+  background: var(--card) !important;
+  border-bottom: 1px solid var(--sep) !important;
+}
+.layui-laypage a, .layui-laypage span {
+  border-radius: 8px !important;
+  margin: 0 2px !important;
+}
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+  border-radius: 8px !important;
+  background: var(--ios-blue) !important;
+}
+
+/* 徽章 / 标签 */
+.layui-badge { border-radius: 6px !important; font-family: var(--font) !important; }
+
+/* ============================================================
+   弹层（毛玻璃圆角）
+   ============================================================ */
+.layui-layer {
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid rgba(0, 0, 0, .05) !important;
+}
+.layui-layer-title {
+  background: rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--sep) !important;
+  font-family: var(--font) !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+}
+.layui-layer-btn .layui-layer-btn0 {
+  border-radius: 8px !important;
+  background: var(--ios-blue) !important;
+  border-color: var(--ios-blue) !important;
+}
+.layui-layer-msg { border-radius: 12px !important; }
+
+/* ============================================================
+   系统信息表格（原来 layui-table 裸用，改为卡片）
+   ============================================================ */
+.sysinfo-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+.sysinfo-table tr td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sep);
+}
+.sysinfo-table tr:last-child td { border-bottom: none; }
+.sysinfo-table td:first-child {
+  width: 160px;
+  color: var(--text-3);
+  font-weight: 500;
+}
+.sysinfo-table td:last-child { color: var(--text-2); font-weight: 500; }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+/* 移动端汉堡按钮 + 侧栏遮罩（默认隐藏，≤900px 才出现） */
+.menu-toggle {
+  display: none;
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background .2s;
+}
+.menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #1c1c1e;
+  transition: transform .25s ease, opacity .2s ease;
+}
+.menu-toggle:active { background: rgba(0, 0, 0, .06); }
+body.site-mobile .menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+body.site-mobile .menu-toggle span:nth-child(2) { opacity: 0; }
+body.site-mobile .menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.side-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, visibility .25s ease;
+  z-index: 998;
+}
+body.site-mobile .side-mask { opacity: 1; visibility: visible; }
+
+@media screen and (max-width: 900px) {
+  .layui-layout-admin .layui-side,
+  .layui-layout-admin .layui-body { left: 0 !important; }
+  .layui-layout-admin .layui-side {
+    transform: translateX(-100%);
+    z-index: 1000;
+    top: 64px;
+    height: calc(100% - 64px);
+    width: 240px !important;
+    transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, .12);
+  }
+  .site-mobile .layui-layout-admin .layui-side,
+  body.site-mobile .layui-side { transform: translateX(0) !important; }
+  .menu-toggle { display: flex; }
+  .brand { padding-left: 58px; }
+  .brand-name { font-size: 16px; }
+  .brand-name small { display: none; }
+  #LAY_preview { padding: 18px 16px 30px; }
+  .brand { padding-left: 58px; }
+}
+
+/* 超窄屏：统计卡收紧、图表缩小内边距 */
+@media screen and (max-width: 420px) {
+  #LAY_preview { padding: 14px 12px 26px; }
+  .page-title { font-size: 22px !important; }
+  .stat-grid { gap: 12px !important; }
+}
+
+/* 表格工具栏三个图标：旧版图标字体缺字形，改用文字更可靠 */
+.layui-table-tool-self { display: flex; align-items: center; gap: 6px; }
+.layui-table-tool-self .layui-inline {
+  width: auto !important;
+  min-width: 26px;
+  padding: 0 8px !important;
+  white-space: nowrap;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  background: #fff;
+  transition: background .2s, border-color .2s;
+}
+.layui-table-tool-self .layui-inline:hover { background: #f2f2f7; border-color: #d1d1d6; }
+.layui-table-tool-self .layui-inline > .layui-icon {
+  font-size: 0 !important;      /* 原 16px 撑高换行 */
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.layui-table-tool-self .layui-inline > .layui-icon::before {
+  font-family: inherit !important;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.layui-table-tool-self .layui-icon-cols::before { content: "列"; }
+.layui-table-tool-self .layui-icon-export::before { content: "导出"; }
+.layui-table-tool-self .layui-icon-print::before { content: "打印"; }
+
+/* 手机端表格：整块横向滑动，避免列被挤没 */
+@media screen and (max-width: 900px) {
+  .layui-table-view { border-radius: 14px; }
+  .layui-table-view .layui-table-box {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .layui-table-view .layui-table-box::-webkit-scrollbar { height: 6px; }
+  .layui-table-view .layui-table-header,
+  .layui-table-view .layui-table-body { overflow: visible !important; }
+  .layui-table-view .layui-table { min-width: 720px; }
+  .layui-table-view .layui-table td,
+  .layui-table-view .layui-table th { white-space: nowrap; }
+  /* 表格工具栏图标按钮放大，方便手指点 */
+  .layui-table-tool .layui-btn { padding: 0 8px; }
+  /* 表单标签在窄屏不再固定宽度，避免挤压输入框 */
+  .layui-form-label { width: 86px !important; padding: 9px 8px; }
+  .layui-input-block { margin-left: 96px !important; }
+}
+
+/* 尊重系统减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

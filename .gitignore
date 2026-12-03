@@ -1,0 +1,13 @@
+# 运行时缓存与安装锁
+/runtime/*
+!/runtime/.gitkeep
+
+# 本地配置与日志
+*.log
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.idea/
+.vscode/
+*.swp

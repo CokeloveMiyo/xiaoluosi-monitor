@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>系统发生错误</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <style>
+        /* Base */
+        body {
+            color: #333;
+            font: 16px Verdana, "Helvetica Neue", helvetica, Arial, 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0 20px 20px;
+        }
+        h1{
+            margin: 10px 0 0;
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 32px;
+        }
+        h2{
+            color: #4288ce;
+            font-weight: 400;
+            padding: 6px 0;
+            margin: 6px 0 0;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+        }
+        h3{
+            margin: 12px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        abbr{
+            cursor: help;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+        a{
+            color: #868686;
+            cursor: pointer;
+        }
+        a:hover{
+            text-decoration: underline;
+        }
+        .line-error{
+            background: #f8cbcb;
+        }
+
+        .echo table {
+            width: 100%;
+        }
+
+        .echo pre {
+            padding: 16px;
+            overflow: auto;
+            font-size: 85%;
+            line-height: 1.45;
+            background-color: #f7f7f7;
+            border: 0;
+            border-radius: 3px;
+            font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        .echo pre > pre {
+            padding: 0;
+            margin: 0;
+        }
+    
+        /* Exception Info */
+        .exception {
+            margin-top: 20px;
+        }
+        .exception .message{
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-bottom: 0 none;
+            line-height: 18px;
+            font-size:16px;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+
+        .exception .code{
+            float: left;
+            text-align: center;
+            color: #fff;
+            margin-right: 12px;
+            padding: 16px;
+            border-radius: 4px;
+            background: #999;
+        }
+        .exception .source-code{
+            padding: 6px;
+            border: 1px solid #ddd;
+
+            background: #f9f9f9;
+            overflow-x: auto;
+
+        }
+        .exception .source-code pre{
+            margin: 0;
+        }
+        .exception .source-code pre ol{
+            margin: 0;
+            color: #4288ce;
+            display: inline-block;
+            min-width: 100%;
+            box-sizing: border-box;
+        font-size:14px;
+            font-family: "Century Gothic",Consolas,"Liberation Mono",Courier,Verdana;
+            padding-left: 56px;
+        }
+        .exception .source-code pre li{
+            border-left: 1px solid #ddd;
+            height: 18px;
+            line-height: 18px;
+        }
+        .exception .source-code pre code{
+            color: #333;
+            height: 100%;
+            display: inline-block;
+            border-left: 1px solid #fff;
+        font-size:14px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+        .exception .trace{
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-top: 0 none;
+            line-height: 16px;
+        font-size:14px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+        .exception .trace ol{
+            margin: 12px;
+        }
+        .exception .trace ol li{
+            padding: 2px 4px;
+        }
+        .exception div:last-child{
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Exception Variables */
+        .exception-var table{
+            width: 100%;
+            margin: 12px 0;
+            box-sizing: border-box;
+            table-layout:fixed;
+            word-wrap:break-word;            
+        }
+        .exception-var table caption{
+            text-align: left;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 6px 0;
+        }
+        .exception-var table caption small{
+            font-weight: 300;
+            display: inline-block;
+            margin-left: 10px;
+            color: #ccc;
+        }
+        .exception-var table tbody{
+            font-size: 13px;
+            font-family: Consolas,"Liberation Mono",Courier,"微软雅黑";
+        }
+        .exception-var table td{
+            padding: 0 6px;
+            vertical-align: top;
+            word-break: break-all;
+        }
+        .exception-var table td:first-child{
+            width: 28%;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .exception-var table td pre{
+            margin: 0;
+        }
+
+        /* Copyright Info */
+        .copyright{
+            margin-top: 24px;
+            padding: 12px 0;
+            border-top: 1px solid #eee;
+        }
+
+        /* SPAN elements with the classes below are added by prettyprint. */
+        pre.prettyprint .pln { color: #000 }  /* plain text */
+        pre.prettyprint .str { color: #080 }  /* string content */
+        pre.prettyprint .kwd { color: #008 }  /* a keyword */
+        pre.prettyprint .com { color: #800 }  /* a comment */
+        pre.prettyprint .typ { color: #606 }  /* a type name */
+        pre.prettyprint .lit { color: #066 }  /* a literal value */
+        /* punctuation, lisp open bracket, lisp close bracket */
+        pre.prettyprint .pun, pre.prettyprint .opn, pre.prettyprint .clo { color: #660 }
+        pre.prettyprint .tag { color: #008 }  /* a markup tag name */
+        pre.prettyprint .atn { color: #606 }  /* a markup attribute name */
+        pre.prettyprint .atv { color: #080 }  /* a markup attribute value */
+        pre.prettyprint .dec, pre.prettyprint .var { color: #606 }  /* a declaration; a variable name */
+        pre.prettyprint .fun { color: red }  /* a function name */
+    </style>
+</head>
+<body>
+    <div class="echo">
+            </div>
+        <div class="exception">
+    <div class="message">
+        
+            <div class="info">
+                <div>
+                    <h2>[8192]&nbsp;<abbr title="think\exception\ErrorException">ErrorException</abbr> in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Query.php line 568">Query.php line 568</a></h2>
+                </div>
+                <div><h1>Array and string offset access syntax with curly braces is deprecated</h1></div>
+            </div>
+        
+    </div>
+	        <div class="source-code">
+            <pre class="prettyprint lang-php"><ol start="559"><li class="line-559"><code>                    // 按照md5的序列分表
+</code></li><li class="line-560"><code>                    $seq = (ord(substr(md5($value), 0, 1)) % $rule['num']) + 1;
+</code></li><li class="line-561"><code>                    break;
+</code></li><li class="line-562"><code>                default:
+</code></li><li class="line-563"><code>                    if (function_exists($type)) {
+</code></li><li class="line-564"><code>                        // 支持指定函数哈希
+</code></li><li class="line-565"><code>                        $seq = (ord(substr($type($value), 0, 1)) % $rule['num']) + 1;
+</code></li><li class="line-566"><code>                    } else {
+</code></li><li class="line-567"><code>                        // 按照字段的首字母的值分表
+</code></li><li class="line-568"><code>                        $seq = (ord($value{0}) % $rule['num']) + 1;
+</code></li><li class="line-569"><code>                    }
+</code></li><li class="line-570"><code>            }
+</code></li><li class="line-571"><code>            return $this-&gt;getTable() . '_' . $seq;
+</code></li><li class="line-572"><code>        }
+</code></li><li class="line-573"><code>        // 当设置的分表字段不在查询条件或者数据中
+</code></li><li class="line-574"><code>        // 进行联合查询，必须设定 partition['num']
+</code></li><li class="line-575"><code>        $tableName = [];
+</code></li><li class="line-576"><code>        for ($i = 0; $i &lt; $rule['num']; $i++) {
+</code></li><li class="line-577"><code>            $tableName[] = 'SELECT * FROM ' . $this-&gt;getTable() . '_' . ($i + 1);
+</code></li></ol></pre>
+        </div>
+	        <div class="trace">
+            <h2>Call Stack</h2>
+            <ol>
+                <li>in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Query.php line 568">Query.php line 568</a></li>
+                                <li>
+                at <abbr title="think\Error">Error</abbr>::appError(8192, '<a class="toggle" title="Array and string offset access syntax with curly braces is deprecated">Array and string off...</a>', '<a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Query.php">C:\Users\Administrat...</a>', 568, ['file' => '<a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Query.php">C:\Users\Administrat...</a>']) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Loader.php line 411">Loader.php line 411</a>                </li>
+                                <li>
+                at include() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Loader.php line 411">Loader.php line 411</a>                </li>
+                                <li>
+                at think\__include_file('<a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Query.php">C:\Users\Administrat...</a>') in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Loader.php line 132">Loader.php line 132</a>                </li>
+                                <li>
+                at <abbr title="think\Loader">Loader</abbr>::autoload('think\db\Query')                </li>
+                                <li>
+                at spl_autoload_call('think\db\Query') in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\connector\Mysql.php line 34">Mysql.php line 34</a>                </li>
+                                <li>
+                at <abbr title="think\db\connector\Mysql">Mysql</abbr>->initialize() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Connection.php line 161">Connection.php line 161</a>                </li>
+                                <li>
+                at <abbr title="think\db\Connection">Connection</abbr>->__construct(['type' => 'mysql', 'dsn' => '', 'hostname' => '127.0.0.1', ...])                </li>
+                                <li>
+                at <abbr title="ReflectionClass">ReflectionClass</abbr>->newInstanceArgs([['type' => 'mysql', 'dsn' => '', 'hostname' => '127.0.0.1', ...]]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Container.php line 439">Container.php line 439</a>                </li>
+                                <li>
+                at <abbr title="think\Container">Container</abbr>->invokeClass('<a class="toggle" title="\think\db\connector\Mysql">\think\db\connector\...</a>', [['type' => 'mysql', 'dsn' => '', 'hostname' => '127.0.0.1', ...]]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Loader.php line 396">Loader.php line 396</a>                </li>
+                                <li>
+                at <abbr title="think\Loader">Loader</abbr>::factory('mysql', '\think\db\connector\', ['type' => 'mysql', 'dsn' => '', 'hostname' => '127.0.0.1', ...]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\db\Connection.php line 198">Connection.php line 198</a>                </li>
+                                <li>
+                at <abbr title="think\db\Connection">Connection</abbr>::instance(['type' => 'mysql', 'dsn' => '', 'hostname' => '127.0.0.1', ...], '<a class="toggle" title="1abe9e5f9f8c2a88e79a8c5c4e3f3c2e">1abe9e5f9f8c2a88e79a...</a>') in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Db.php line 132">Db.php line 132</a>                </li>
+                                <li>
+                at <abbr title="think\Db">Db</abbr>::connect() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Db.php line 195">Db.php line 195</a>                </li>
+                                <li>
+                at <abbr title="think\Db">Db</abbr>::__callStatic('name', ['setting']) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\application\index\controller\Index.php line 46">Index.php line 46</a>                </li>
+                                <li>
+                at <abbr title="app\index\controller\Index">Index</abbr>->login()                </li>
+                                <li>
+                at <abbr title="ReflectionMethod">ReflectionMethod</abbr>->invokeArgs(<em>object</em>(<abbr title="app\index\controller\Index">Index</abbr>), []) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Container.php line 395">Container.php line 395</a>                </li>
+                                <li>
+                at <abbr title="think\Container">Container</abbr>->invokeReflectMethod(<em>object</em>(<abbr title="app\index\controller\Index">Index</abbr>), <em>object</em>(<abbr title="ReflectionMethod">ReflectionMethod</abbr>), ['user' => 'admin', 'pass' => 'admin', 'convert' => <em>false</em>]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\route\dispatch\Module.php line 134">Module.php line 134</a>                </li>
+                                <li>
+                at <abbr title="think\route\dispatch\Module">Module</abbr>->think\route\dispatch\{closure}(<em>object</em>(<abbr title="think\Request">Request</abbr>), <em>object</em>(<abbr title="Closure">Closure</abbr>), <em>null</em>)                </li>
+                                <li>
+                at call_user_func_array(<em>object</em>(<abbr title="Closure">Closure</abbr>), [<em>object</em>(<abbr title="think\Request">Request</abbr>), <em>object</em>(<abbr title="Closure">Closure</abbr>), <em>null</em>]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Middleware.php line 185">Middleware.php line 185</a>                </li>
+                                <li>
+                at <abbr title="think\Middleware">Middleware</abbr>->think\{closure}(<em>object</em>(<abbr title="think\Request">Request</abbr>))                </li>
+                                <li>
+                at call_user_func(<em>object</em>(<abbr title="Closure">Closure</abbr>), <em>object</em>(<abbr title="think\Request">Request</abbr>)) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Middleware.php line 130">Middleware.php line 130</a>                </li>
+                                <li>
+                at <abbr title="think\Middleware">Middleware</abbr>->dispatch(<em>object</em>(<abbr title="think\Request">Request</abbr>), 'controller') in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\route\dispatch\Module.php line 139">Module.php line 139</a>                </li>
+                                <li>
+                at <abbr title="think\route\dispatch\Module">Module</abbr>->exec() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\route\Dispatch.php line 168">Dispatch.php line 168</a>                </li>
+                                <li>
+                at <abbr title="think\route\Dispatch">Dispatch</abbr>->run() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\App.php line 432">App.php line 432</a>                </li>
+                                <li>
+                at <abbr title="think\App">App</abbr>->think\{closure}(<em>object</em>(<abbr title="think\Request">Request</abbr>), <em>object</em>(<abbr title="Closure">Closure</abbr>), <em>null</em>)                </li>
+                                <li>
+                at call_user_func_array(<em>object</em>(<abbr title="Closure">Closure</abbr>), [<em>object</em>(<abbr title="think\Request">Request</abbr>), <em>object</em>(<abbr title="Closure">Closure</abbr>), <em>null</em>]) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Middleware.php line 185">Middleware.php line 185</a>                </li>
+                                <li>
+                at <abbr title="think\Middleware">Middleware</abbr>->think\{closure}(<em>object</em>(<abbr title="think\Request">Request</abbr>))                </li>
+                                <li>
+                at call_user_func(<em>object</em>(<abbr title="Closure">Closure</abbr>), <em>object</em>(<abbr title="think\Request">Request</abbr>)) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\Middleware.php line 130">Middleware.php line 130</a>                </li>
+                                <li>
+                at <abbr title="think\Middleware">Middleware</abbr>->dispatch(<em>object</em>(<abbr title="think\Request">Request</abbr>)) in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\thinkphp\library\think\App.php line 435">App.php line 435</a>                </li>
+                                <li>
+                at <abbr title="think\App">App</abbr>->run() in <a class="toggle" title="C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\public\index.php line 23">index.php line 23</a>                </li>
+                            </ol>
+        </div>
+    </div>
+        
+    
+        <div class="exception-var">
+        <h2>Environment Variables</h2>
+                <table>
+                        <caption>GET Data<small>empty</small></caption>
+                    </table>
+                <table>
+                        <caption>POST Data</caption>
+            <tbody>
+                                <tr>
+                    <td>user</td>
+                    <td>
+                        admin                    </td>
+                </tr>
+                                <tr>
+                    <td>pass</td>
+                    <td>
+                        admin                    </td>
+                </tr>
+                            </tbody>
+                    </table>
+                <table>
+                        <caption>Files<small>empty</small></caption>
+                    </table>
+                <table>
+                        <caption>Cookies<small>empty</small></caption>
+                    </table>
+                <table>
+                        <caption>Session<small>empty</small></caption>
+                    </table>
+                <table>
+                        <caption>Server/Request Data</caption>
+            <tbody>
+                                <tr>
+                    <td>DOCUMENT_ROOT</td>
+                    <td>
+                        C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\public                    </td>
+                </tr>
+                                <tr>
+                    <td>REMOTE_ADDR</td>
+                    <td>
+                        127.0.0.1                    </td>
+                </tr>
+                                <tr>
+                    <td>REMOTE_PORT</td>
+                    <td>
+                        56359                    </td>
+                </tr>
+                                <tr>
+                    <td>SERVER_SOFTWARE</td>
+                    <td>
+                        PHP 7.4.33 Development Server                    </td>
+                </tr>
+                                <tr>
+                    <td>SERVER_PROTOCOL</td>
+                    <td>
+                        HTTP/1.1                    </td>
+                </tr>
+                                <tr>
+                    <td>SERVER_NAME</td>
+                    <td>
+                        0.0.0.0                    </td>
+                </tr>
+                                <tr>
+                    <td>SERVER_PORT</td>
+                    <td>
+                        8080                    </td>
+                </tr>
+                                <tr>
+                    <td>REQUEST_URI</td>
+                    <td>
+                        /login                    </td>
+                </tr>
+                                <tr>
+                    <td>REQUEST_METHOD</td>
+                    <td>
+                        POST                    </td>
+                </tr>
+                                <tr>
+                    <td>SCRIPT_NAME</td>
+                    <td>
+                        /index.php                    </td>
+                </tr>
+                                <tr>
+                    <td>SCRIPT_FILENAME</td>
+                    <td>
+                        C:\Users\Administrator\WorkBuddy\2026-11-27-17-46-57\vmqphp\public\index.php                    </td>
+                </tr>
+                                <tr>
+                    <td>PATH_INFO</td>
+                    <td>
+                        /login                    </td>
+                </tr>
+                                <tr>
+                    <td>PHP_SELF</td>
+                    <td>
+                        /index.php/login                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_HOST</td>
+                    <td>
+                        127.0.0.1:8080                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_USER_AGENT</td>
+                    <td>
+                        curl/8.4.0                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_ACCEPT</td>
+                    <td>
+                        */*                    </td>
+                </tr>
+                                <tr>
+                    <td>CONTENT_LENGTH</td>
+                    <td>
+                        21                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_CONTENT_LENGTH</td>
+                    <td>
+                        21                    </td>
+                </tr>
+                                <tr>
+                    <td>CONTENT_TYPE</td>
+                    <td>
+                        application/x-www-form-urlencoded                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_CONTENT_TYPE</td>
+                    <td>
+                        application/x-www-form-urlencoded                    </td>
+                </tr>
+                                <tr>
+                    <td>REQUEST_TIME_FLOAT</td>
+                    <td>
+                        1795784694.5054                    </td>
+                </tr>
+                                <tr>
+                    <td>REQUEST_TIME</td>
+                    <td>
+                        1795784694                    </td>
+                </tr>
+                                <tr>
+                    <td>argv</td>
+                    <td>
+                        []                    </td>
+                </tr>
+                                <tr>
+                    <td>argc</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                            </tbody>
+                    </table>
+                <table>
+                        <caption>Environment Variables</caption>
+            <tbody>
+                                <tr>
+                    <td>ACC_PRODUCT_CONFIG</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>ACC_PRODUCT_CONFIG_PATH</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp\workbuddy-product-spill-G8qQSB\acc-product-config-v3.json                    </td>
+                </tr>
+                                <tr>
+                    <td>ACC_PRODUCT_CONFIG_V2</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>ACC_PRODUCT_CONFIG_V3</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>AGENT_BROWSER_ARGS</td>
+                    <td>
+                        --no-sandbox                    </td>
+                </tr>
+                                <tr>
+                    <td>ALLUSERSPROFILE</td>
+                    <td>
+                        C:\ProgramData                    </td>
+                </tr>
+                                <tr>
+                    <td>APPDATA</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Roaming                    </td>
+                </tr>
+                                <tr>
+                    <td>AWS_PAGER</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>BAGGAGE</td>
+                    <td>
+                        buddyId=,buddyName=,codebuddy.session_id=349f80e8-5aa1-4c80-84ac-e573d9385c0e,codebuddy.conversation_request_id=01a21d19c72d7fbd9a89f44fe5a8c513,codebuddy.conversation_message_id=01a21d1b4888725fb2f56bd71dbcadc0,codebuddy.root_request_id=01a21d19c72d7fbd9a89f44fe5a8c513                    </td>
+                </tr>
+                                <tr>
+                    <td>BASH_ENV</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\shell-runtime-bash-env.sh                    </td>
+                </tr>
+                                <tr>
+                    <td>BASH_FUNC_rm%%</td>
+                    <td>
+                        () {  &quot;${CODEBUDDY_SAFE_DELETE_BIN_DIR}/rm&quot; &quot;$@&quot;
+}                    </td>
+                </tr>
+                                <tr>
+                    <td>BASH_FUNC_rmdir%%</td>
+                    <td>
+                        () {  &quot;${CODEBUDDY_SAFE_DELETE_BIN_DIR}/rmdir&quot; &quot;$@&quot;
+}                    </td>
+                </tr>
+                                <tr>
+                    <td>BASH_FUNC_unlink%%</td>
+                    <td>
+                        () {  &quot;${CODEBUDDY_SAFE_DELETE_BIN_DIR}/unlink&quot; &quot;$@&quot;
+}                    </td>
+                </tr>
+                                <tr>
+                    <td>BROWSER_USE_CHROMIUM_SANDBOX</td>
+                    <td>
+                        false                    </td>
+                </tr>
+                                <tr>
+                    <td>CBC_ENABLE_FUNCTION_HOOKS</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CLAUDE_PROJECT_DIR</td>
+                    <td>
+                        C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57                    </td>
+                </tr>
+                                <tr>
+                    <td>CLAUDE_SESSION_ID</td>
+                    <td>
+                        349f80e8-5aa1-4c80-84ac-e573d9385c0e                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_IDE_TYPE</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_MACHINE_ID</td>
+                    <td>
+                        3484aaad-7196-4305-95eb-a04038765a70                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PLATFORM</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PLATFORM_VERSION</td>
+                    <td>
+                        5.11.3                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PLUGIN_NAME</td>
+                    <td>
+                        workbuddy-desktop                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PLUGIN_VERSION</td>
+                    <td>
+                        5.11.3                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PRODUCT_NAME</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_PRODUCT_VERSION</td>
+                    <td>
+                        5.11.3                    </td>
+                </tr>
+                                <tr>
+                    <td>CLIENT_INFO_USER_AGENT_EXTENSION</td>
+                    <td>
+                        CLI/2.176.0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_A2A_OUTBOUND_ENABLED</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_A2A_TRUSTED_RESULTS</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_ALWAYS_APPROVAL_OVERRIDES_HOOK_ASK</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_API_KEY_HELPER_DISABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_APPROVAL_MEMORY_GROUPS</td>
+                    <td>
+                        {&quot;miora-image&quot;:[&quot;mcp__miora__miora_text_to_image&quot;,&quot;mcp__miora__miora_edit_image&quot;],&quot;miora-video&quot;:[&quot;mcp__miora__miora_text_to_video&quot;,&quot;mcp__miora__miora_frame_to_video&quot;,&quot;mcp__miora__miora_reference_to_video&quot;]}                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_ARTIFACTS</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp\codebuddy-artifacts\report-25512-1795784660530-v5dx9g2xqc.jsonl                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_BUILTIN_SKILLS_DIR</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\resources\plugins\workbuddy-builtin\skills                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CODE_DISABLE_SESSION_SUMMARY</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CODE_EXPERIMENTAL_AGENT_TEAMS</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CODE_GIT_BASH_PATH</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\binaries\PortableGit\versions\1.3.0\bin\bash.exe                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CODE_IMAGE_COMPRESSION_MAX_DIMENSION</td>
+                    <td>
+                        1080                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_COMMAND_APPROVAL_PATTERNS</td>
+                    <td>
+                        [{&quot;pattern&quot;:&quot;buddy-image-processing.py&quot;,&quot;approvalKind&quot;:&quot;imageProcessing&quot;,&quot;skillName&quot;:&quot;buddy-image-processing&quot;}]                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CONVERSATION_MESSAGE_ID</td>
+                    <td>
+                        01a21d1b4888725fb2f56bd71dbcadc0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CONVERSATION_REQUEST_ID</td>
+                    <td>
+                        01a21d19c72d7fbd9a89f44fe5a8c513                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_CUSTOM_HEADERS</td>
+                    <td>
+                        X-Client-Version: 5.11.3
+X-Client-Platform: windows
+X-Client-Product: WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_AUTO_MEMORY</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_BROWSER_MCP</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_CRON</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_EXTENDED_PLUGIN_HOOKS</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_FORK_SUBAGENT</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_IDE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_PRODUCT_CACHE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_REQUEST_VALIDATION</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_SESSION_HISTORY_CLEANUP</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DISABLE_SYSTEM_REMINDER_MD</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DOCUMENT_IPC_ADDRESS</td>
+                    <td>
+                        \\.\pipe\WorkBuddy_Document_25512_7cdbacc28874e3ce                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_DOCUMENT_TOKEN</td>
+                    <td>
+                        300eca798569477188783f1e26bf3847ce391db23c50fa03                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_ENABLE_SECURITY_AUDIT</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_ENV_FILE</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\cli-env\wecom-cli.sh                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_FILE_BACKUP_ENABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_FORCE_HEADLESS_BUNDLE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_FORCE_LITE_WB_BUNDLE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_GATEWAY_AUTH</td>
+                    <td>
+                        password                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_GATEWAY_DISABLE_API_DOCS</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_GATEWAY_PASSWORD</td>
+                    <td>
+                        gPe3chF6mrdqsWpqecTOhos59-tDg15_ylsUnZVw6LQ                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_GIT_REPO_SCAN_DISABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_HIGH_CREDIT_APPROVAL_ENABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_HOST</td>
+                    <td>
+                        workbuddy-desktop                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_HOST_CAPABILITIES</td>
+                    <td>
+                        elicitation.form,weixinpay.interception                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_INCLUDE_TOPIC_MESSAGE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_INTERNET_ENVIRONMENT</td>
+                    <td>
+                        internal                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_MCP_CONFIG</td>
+                    <td>
+                        {&quot;mcpServers&quot;:{&quot;connector-proxy&quot;:{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;http://127.0.0.1:57946/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer nXK8AxdHR2rbSS0CcAYAGxjG1Oo4IUU5uwDg9isRNTc&quot;,&quot;X-WorkBuddy-MCP-Context&quot;:&quot;eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUiLCJ3ZWxjb21lTW9kZSI6IndvcmtpbmciLCJ3b3Jrc3BhY2UiOiJDOi9Vc2Vycy9BZG1pbmlzdHJhdG9yL1dvcmtCdWRkeS8yMDI2LTExLTI3LTE3LTQ2LTU3IiwiYWxsb3dlZEJ1aWx0aW5Ub29scyI6WyJhZ2VudF9tYWlsX2Rvd25sb2FkX2F0dGFjaG1lbnQiLCJhZ2VudF9tYWlsX3VwbG9hZF9hdHRhY2htZW50IiwiYXV0b21hdGlvbl91cGRhdGUiLCJjb25uZWN0X2Nsb3VkX3NlcnZpY2UiLCJjb25uZWN0X29wZW5fcGxhdGZvcm0iLCJjb252ZXJzYXRpb25fc2VhcmNoIiwiZG9tYWluX3NlYXJjaCIsImltX2dldF9tZXNzYWdlcyIsImltX2xpc3RfY29udmVyc2F0aW9ucyIsImtub3dsZWRnZV9zZWFyY2giLCJsaXN0X2luc3RhbGxlZF9wbHVnaW5zIiwicHJlc2VudF9maWxlcyIsInJlY29ubmVjdF9wbHVnaW4iLCJzZWFyY2hfYW5kX2luc3RhbGxfc2tpbGxzIiwic2VhcmNoX3BsdWdpbnMiLCJzaG93X3dpZGdldCIsInNraWxsX21hbmFnZW1lbnQiLCJzdWdnZXN0X3BsdWdpbl9pbnN0YWxsIiwidW5pbnN0YWxsX3BsdWdpbiIsIndpZGdldF9ndWlkZWxpbmVzIiwid29ya2J1ZGR5X2FwcF9zZXRfY29udmVyc2F0aW9uX3RpdGxlIiwid29ya2J1ZGR5X2Nsb3VkX3NlcnZpY2UiLCJ3b3JrYnVkZHlfbWluaXByb2dyYW1fc2NhZmZvbGQiLCJ3b3JrYnVkZHlfc2l0ZXNfZGVwbG95Iiwid29ya2J1ZGR5X3NpdGVzX3VucHVibGlzaCJdfQ.sx69SC4jytPY38Qrq63HIkNo5HqQ4_SIq8hc2_4XR0g&quot;},&quot;defer_loading&quot;:false,&quot;tools&quot;:{&quot;automation_update&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:false,&quot;prompt_cache_stability&quot;:&quot;stable&quot;},&quot;present_files&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:false,&quot;prompt_cache_stability&quot;:&quot;stable&quot;,&quot;tool_control_id&quot;:&quot;builtin:present_files&quot;},&quot;connect_cloud_service&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;connect_open_platform&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;workbuddy_miniprogram_scaffold&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true,&quot;prompt_cache_stability&quot;:&quot;stable&quot;},&quot;widget_guidelines&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:false,&quot;prompt_cache_stability&quot;:&quot;stable&quot;,&quot;tool_control_id&quot;:&quot;builtin:widget_guidelines&quot;,&quot;tool_control_compatibility_ids&quot;:[&quot;builtin:read_me&quot;]},&quot;read_me&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:false,&quot;prompt_cache_stability&quot;:&quot;stable&quot;,&quot;tool_control_id&quot;:&quot;builtin:widget_guidelines&quot;,&quot;tool_control_compatibility_ids&quot;:[&quot;builtin:read_me&quot;]},&quot;show_widget&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:false,&quot;prompt_cache_stability&quot;:&quot;stable&quot;,&quot;tool_control_id&quot;:&quot;builtin:show_widget&quot;},&quot;domain_search&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true,&quot;tool_control_id&quot;:&quot;mcp:connector-proxy:domain_search&quot;,&quot;tool_control_compatibility_ids&quot;:[&quot;mcp:connector-proxy:agentic_search&quot;]},&quot;conversation_search&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;workbuddy_app_set_conversation_title&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true,&quot;prompt_cache_stability&quot;:&quot;stable&quot;},&quot;search_and_install_skills&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;skill_management&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;agent_mail_upload_attachment&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;agent_mail_download_attachment&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;workbuddy_sites_deploy&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;workbuddy_sites_unpublish&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;workbuddy_cloud_service&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;knowledge_search&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;im_list_conversations&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;im_get_messages&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;search_plugins&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;suggest_plugin_install&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;list_installed_plugins&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;uninstall_plugin&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true},&quot;reconnect_plugin&quot;:{&quot;bare_name&quot;:true,&quot;defer_loading&quot;:true}},&quot;transparent_proxy&quot;:true,&quot;builtin_tools&quot;:[&quot;automation_update&quot;,&quot;present_files&quot;,&quot;connect_cloud_service&quot;,&quot;connect_open_platform&quot;,&quot;workbuddy_miniprogram_scaffold&quot;,&quot;widget_guidelines&quot;,&quot;show_widget&quot;,&quot;domain_search&quot;,&quot;conversation_search&quot;,&quot;workbuddy_app_set_conversation_title&quot;,&quot;search_and_install_skills&quot;,&quot;skill_management&quot;,&quot;agent_mail_upload_attachment&quot;,&quot;agent_mail_download_attachment&quot;,&quot;workbuddy_sites_deploy&quot;,&quot;workbuddy_sites_unpublish&quot;,&quot;workbuddy_cloud_service&quot;,&quot;knowledge_search&quot;,&quot;im_list_conversations&quot;,&quot;im_get_messages&quot;,&quot;search_plugins&quot;,&quot;suggest_plugin_install&quot;,&quot;list_installed_plugins&quot;,&quot;uninstall_plugin&quot;,&quot;reconnect_plugin&quot;]},&quot;agent-mail&quot;:{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;http://127.0.0.1:57946/a9bcc7dd302f2b262507f7590d97b1b4/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer kxyIo6LQ4BCwyq1OWqbkdQUUYqelYYfmkqvwu2C12Go&quot;,&quot;X-WorkBuddy-MCP-Context&quot;:&quot;eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUiLCJ3ZWxjb21lTW9kZSI6IndvcmtpbmciLCJ3b3Jrc3BhY2UiOiJDOi9Vc2Vycy9BZG1pbmlzdHJhdG9yL1dvcmtCdWRkeS8yMDI2LTExLTI3LTE3LTQ2LTU3IiwiYWxsb3dlZEJ1aWx0aW5Ub29scyI6WyJhZ2VudF9tYWlsX2Rvd25sb2FkX2F0dGFjaG1lbnQiLCJhZ2VudF9tYWlsX3VwbG9hZF9hdHRhY2htZW50IiwiYXV0b21hdGlvbl91cGRhdGUiLCJjb25uZWN0X2Nsb3VkX3NlcnZpY2UiLCJjb25uZWN0X29wZW5fcGxhdGZvcm0iLCJjb252ZXJzYXRpb25fc2VhcmNoIiwiZG9tYWluX3NlYXJjaCIsImltX2dldF9tZXNzYWdlcyIsImltX2xpc3RfY29udmVyc2F0aW9ucyIsImtub3dsZWRnZV9zZWFyY2giLCJsaXN0X2luc3RhbGxlZF9wbHVnaW5zIiwicHJlc2VudF9maWxlcyIsInJlY29ubmVjdF9wbHVnaW4iLCJzZWFyY2hfYW5kX2luc3RhbGxfc2tpbGxzIiwic2VhcmNoX3BsdWdpbnMiLCJzaG93X3dpZGdldCIsInNraWxsX21hbmFnZW1lbnQiLCJzdWdnZXN0X3BsdWdpbl9pbnN0YWxsIiwidW5pbnN0YWxsX3BsdWdpbiIsIndpZGdldF9ndWlkZWxpbmVzIiwid29ya2J1ZGR5X2FwcF9zZXRfY29udmVyc2F0aW9uX3RpdGxlIiwid29ya2J1ZGR5X2Nsb3VkX3NlcnZpY2UiLCJ3b3JrYnVkZHlfbWluaXByb2dyYW1fc2NhZmZvbGQiLCJ3b3JrYnVkZHlfc2l0ZXNfZGVwbG95Iiwid29ya2J1ZGR5X3NpdGVzX3VucHVibGlzaCJdfQ.sx69SC4jytPY38Qrq63HIkNo5HqQ4_SIq8hc2_4XR0g&quot;},&quot;_upstreamUrl&quot;:&quot;https://www.workbuddy.cn&quot;,&quot;defer_loading&quot;:true},&quot;genie-baas&quot;:{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;http://127.0.0.1:57946/881f8b0f3d2c03fadb7743e0aaca8a28/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer 9emMvWMtrKeH18paK-58RZpco4GNyGaYhF3sYuTfFQs&quot;,&quot;X-WorkBuddy-MCP-Context&quot;:&quot;eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUiLCJ3ZWxjb21lTW9kZSI6IndvcmtpbmciLCJ3b3Jrc3BhY2UiOiJDOi9Vc2Vycy9BZG1pbmlzdHJhdG9yL1dvcmtCdWRkeS8yMDI2LTExLTI3LTE3LTQ2LTU3IiwiYWxsb3dlZEJ1aWx0aW5Ub29scyI6WyJhZ2VudF9tYWlsX2Rvd25sb2FkX2F0dGFjaG1lbnQiLCJhZ2VudF9tYWlsX3VwbG9hZF9hdHRhY2htZW50IiwiYXV0b21hdGlvbl91cGRhdGUiLCJjb25uZWN0X2Nsb3VkX3NlcnZpY2UiLCJjb25uZWN0X29wZW5fcGxhdGZvcm0iLCJjb252ZXJzYXRpb25fc2VhcmNoIiwiZG9tYWluX3NlYXJjaCIsImltX2dldF9tZXNzYWdlcyIsImltX2xpc3RfY29udmVyc2F0aW9ucyIsImtub3dsZWRnZV9zZWFyY2giLCJsaXN0X2luc3RhbGxlZF9wbHVnaW5zIiwicHJlc2VudF9maWxlcyIsInJlY29ubmVjdF9wbHVnaW4iLCJzZWFyY2hfYW5kX2luc3RhbGxfc2tpbGxzIiwic2VhcmNoX3BsdWdpbnMiLCJzaG93X3dpZGdldCIsInNraWxsX21hbmFnZW1lbnQiLCJzdWdnZXN0X3BsdWdpbl9pbnN0YWxsIiwidW5pbnN0YWxsX3BsdWdpbiIsIndpZGdldF9ndWlkZWxpbmVzIiwid29ya2J1ZGR5X2FwcF9zZXRfY29udmVyc2F0aW9uX3RpdGxlIiwid29ya2J1ZGR5X2Nsb3VkX3NlcnZpY2UiLCJ3b3JrYnVkZHlfbWluaXByb2dyYW1fc2NhZmZvbGQiLCJ3b3JrYnVkZHlfc2l0ZXNfZGVwbG95Iiwid29ya2J1ZGR5X3NpdGVzX3VucHVibGlzaCJdfQ.sx69SC4jytPY38Qrq63HIkNo5HqQ4_SIq8hc2_4XR0g&quot;},&quot;_upstreamUrl&quot;:&quot;https://www.workbuddy.cn&quot;,&quot;defer_loading&quot;:true},&quot;space-library&quot;:{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;http://127.0.0.1:57946/0b8f5f14172de5580e8d9284b1a47044/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer R-2DkMeqxvOL-jSbroF0VqE-3abAXYw2tTzwGriQYlo&quot;,&quot;X-WorkBuddy-MCP-Context&quot;:&quot;eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUiLCJ3ZWxjb21lTW9kZSI6IndvcmtpbmciLCJ3b3Jrc3BhY2UiOiJDOi9Vc2Vycy9BZG1pbmlzdHJhdG9yL1dvcmtCdWRkeS8yMDI2LTExLTI3LTE3LTQ2LTU3IiwiYWxsb3dlZEJ1aWx0aW5Ub29scyI6WyJhZ2VudF9tYWlsX2Rvd25sb2FkX2F0dGFjaG1lbnQiLCJhZ2VudF9tYWlsX3VwbG9hZF9hdHRhY2htZW50IiwiYXV0b21hdGlvbl91cGRhdGUiLCJjb25uZWN0X2Nsb3VkX3NlcnZpY2UiLCJjb25uZWN0X29wZW5fcGxhdGZvcm0iLCJjb252ZXJzYXRpb25fc2VhcmNoIiwiZG9tYWluX3NlYXJjaCIsImltX2dldF9tZXNzYWdlcyIsImltX2xpc3RfY29udmVyc2F0aW9ucyIsImtub3dsZWRnZV9zZWFyY2giLCJsaXN0X2luc3RhbGxlZF9wbHVnaW5zIiwicHJlc2VudF9maWxlcyIsInJlY29ubmVjdF9wbHVnaW4iLCJzZWFyY2hfYW5kX2luc3RhbGxfc2tpbGxzIiwic2VhcmNoX3BsdWdpbnMiLCJzaG93X3dpZGdldCIsInNraWxsX21hbmFnZW1lbnQiLCJzdWdnZXN0X3BsdWdpbl9pbnN0YWxsIiwidW5pbnN0YWxsX3BsdWdpbiIsIndpZGdldF9ndWlkZWxpbmVzIiwid29ya2J1ZGR5X2FwcF9zZXRfY29udmVyc2F0aW9uX3RpdGxlIiwid29ya2J1ZGR5X2Nsb3VkX3NlcnZpY2UiLCJ3b3JrYnVkZHlfbWluaXByb2dyYW1fc2NhZmZvbGQiLCJ3b3JrYnVkZHlfc2l0ZXNfZGVwbG95Iiwid29ya2J1ZGR5X3NpdGVzX3VucHVibGlzaCJdfQ.sx69SC4jytPY38Qrq63HIkNo5HqQ4_SIq8hc2_4XR0g&quot;},&quot;_upstreamUrl&quot;:&quot;https://www.workbuddy.cn&quot;,&quot;defer_loading&quot;:true},&quot;inspiration-community&quot;:{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;http://127.0.0.1:57946/5969c50f9c088f999c7fa26499a97441/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer s5W6ER6TmMxY7DIIlDqmVlskdfUPA6fa7TwSKcrBx0I&quot;,&quot;X-WorkBuddy-MCP-Context&quot;:&quot;eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUiLCJ3ZWxjb21lTW9kZSI6IndvcmtpbmciLCJ3b3Jrc3BhY2UiOiJDOi9Vc2Vycy9BZG1pbmlzdHJhdG9yL1dvcmtCdWRkeS8yMDI2LTExLTI3LTE3LTQ2LTU3IiwiYWxsb3dlZEJ1aWx0aW5Ub29scyI6WyJhZ2VudF9tYWlsX2Rvd25sb2FkX2F0dGFjaG1lbnQiLCJhZ2VudF9tYWlsX3VwbG9hZF9hdHRhY2htZW50IiwiYXV0b21hdGlvbl91cGRhdGUiLCJjb25uZWN0X2Nsb3VkX3NlcnZpY2UiLCJjb25uZWN0X29wZW5fcGxhdGZvcm0iLCJjb252ZXJzYXRpb25fc2VhcmNoIiwiZG9tYWluX3NlYXJjaCIsImltX2dldF9tZXNzYWdlcyIsImltX2xpc3RfY29udmVyc2F0aW9ucyIsImtub3dsZWRnZV9zZWFyY2giLCJsaXN0X2luc3RhbGxlZF9wbHVnaW5zIiwicHJlc2VudF9maWxlcyIsInJlY29ubmVjdF9wbHVnaW4iLCJzZWFyY2hfYW5kX2luc3RhbGxfc2tpbGxzIiwic2VhcmNoX3BsdWdpbnMiLCJzaG93X3dpZGdldCIsInNraWxsX21hbmFnZW1lbnQiLCJzdWdnZXN0X3BsdWdpbl9pbnN0YWxsIiwidW5pbnN0YWxsX3BsdWdpbiIsIndpZGdldF9ndWlkZWxpbmVzIiwid29ya2J1ZGR5X2FwcF9zZXRfY29udmVyc2F0aW9uX3RpdGxlIiwid29ya2J1ZGR5X2Nsb3VkX3NlcnZpY2UiLCJ3b3JrYnVkZHlfbWluaXByb2dyYW1fc2NhZmZvbGQiLCJ3b3JrYnVkZHlfc2l0ZXNfZGVwbG95Iiwid29ya2J1ZGR5X3NpdGVzX3VucHVibGlzaCJdfQ.sx69SC4jytPY38Qrq63HIkNo5HqQ4_SIq8hc2_4XR0g&quot;},&quot;_upstreamUrl&quot;:&quot;https://www.workbuddy.cn&quot;,&quot;defer_loading&quot;:true},&quot;weixinpay&quot;:{&quot;type&quot;:&quot;stdio&quot;,&quot;command&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\weixinpay\\1.6.110/bin/run-node&quot;,&quot;args&quot;:[&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\weixinpay\\1.6.110/dist/mcp-server.mjs&quot;],&quot;env&quot;:{&quot;WECHATPAY_PAYSIGN_SERVICE_ID&quot;:&quot;agentpay&quot;,&quot;CLAUDE_PLUGIN_ROOT&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\weixinpay\\1.6.110&quot;,&quot;CODEBUDDY_PLUGIN_ROOT&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\weixinpay\\1.6.110&quot;,&quot;CLAUDE_PLUGIN_DATA&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\data\\weixinpay-workbuddy-builtin&quot;,&quot;CODEBUDDY_PLUGIN_DATA&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\data\\weixinpay-workbuddy-builtin&quot;,&quot;CODEBUDDY_PROJECT_DIR&quot;:&quot;C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57&quot;,&quot;CLAUDE_PROJECT_DIR&quot;:&quot;C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57&quot;},&quot;defer_loading&quot;:true},&quot;sheetagent&quot;:{&quot;type&quot;:&quot;stdio&quot;,&quot;command&quot;:&quot;node&quot;,&quot;args&quot;:[&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\workbuddy-sheetagent\\5.11.3-wb.43806934.gecace0f7.ha395516167d4/mcp/start.mjs&quot;],&quot;env&quot;:{&quot;SHEETAGENT_MCP_TRANSPORT&quot;:&quot;stdio&quot;,&quot;SHEET_MCP_DEBUG&quot;:&quot;0&quot;,&quot;SHEETAGENT_LOG_LEVEL&quot;:&quot;info&quot;,&quot;SHEET_API_MODE&quot;:&quot;local&quot;,&quot;SHEET_REMOTE_MCP_URL&quot;:&quot;https://docs.qq.com/api/v6/sheet/mcp&quot;,&quot;CLAUDE_PLUGIN_ROOT&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\workbuddy-sheetagent\\5.11.3-wb.43806934.gecace0f7.ha395516167d4&quot;,&quot;CODEBUDDY_PLUGIN_ROOT&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\cache\\workbuddy-builtin\\workbuddy-sheetagent\\5.11.3-wb.43806934.gecace0f7.ha395516167d4&quot;,&quot;CLAUDE_PLUGIN_DATA&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\data\\workbuddy-sheetagent-workbuddy-builtin&quot;,&quot;CODEBUDDY_PLUGIN_DATA&quot;:&quot;C:\\Users\\Administrator\\.workbuddy\\plugins\\data\\workbuddy-sheetagent-workbuddy-builtin&quot;,&quot;CODEBUDDY_PROJECT_DIR&quot;:&quot;C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57&quot;,&quot;CLAUDE_PROJECT_DIR&quot;:&quot;C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57&quot;},&quot;connection_origin&quot;:&quot;environment&quot;,&quot;defer_loading&quot;:true}}}                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_NODE_BIN</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6\node.exe                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_PLUGIN_BACKGROUND_MANAGEMENT</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_POWERSHELL_USE_PTY</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_PROJECT_CONFIG_DIR</td>
+                    <td>
+                        .workbuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_PROJECT_DIR</td>
+                    <td>
+                        C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_PROMPT_SUGGESTION_DISABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_QIMEI36</td>
+                    <td>
+                        99e0ae447602669d393ddc2b300013c1ab01                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_REASONING_ONLY_END_TURN</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_REMOTE_AGENTS_URL</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_REPLAY_SHOW_PRE_COMPACT</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_ROOT_REQUEST_ID</td>
+                    <td>
+                        01a21d19c72d7fbd9a89f44fe5a8c513                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_BIN_DIR</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_BULK_GUARD</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-delete-bulk-guard.cjs                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp\codebuddy-safe-delete-bulk                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD</td>
+                    <td>
+                        50                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_ENABLED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_REPORT_PATH</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp\codebuddy-safe-delete\report-25512-1795784660555-wtna1zhxqb.jsonl                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SAFE_DELETE_SANDBOX</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SERVICE_PROXY_URL</td>
+                    <td>
+                        http://127.0.0.1:60310/internal/hooks/services/invoke                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SESSION_HISTORY_CLEANUP</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SESSION_ID</td>
+                    <td>
+                        349f80e8-5aa1-4c80-84ac-e573d9385c0e                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SHELL_PREPEND_PATH</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6;C:\Users\Administrator\.workbuddy\binaries\node\versions\.locks;C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12;C:\Users\Administrator\.workbuddy\binaries\node\cli-connector-packages;C:\Users\Administrator\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\Administrator\.workbuddy\external-packages\pdf-cli                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SKILL_DESC_MAX_OVERRIDES</td>
+                    <td>
+                        {&quot;workbuddy-browser-use&quot;:300,&quot;workbuddy-computer-use&quot;:600,&quot;weixinpay-pay&quot;:300,&quot;wecom-unified&quot;:600,&quot;tencent-saas-docs&quot;:300,&quot;workbuddy-office-routing&quot;:300,&quot;workbuddy-pptx&quot;:300,&quot;tencent-pptx&quot;:300,&quot;workbuddy-docx&quot;:300,&quot;workbuddy-sheetagent&quot;:400,&quot;workbuddy-pdf&quot;:300,&quot;workbuddy-local-office-edit&quot;:300,&quot;tencent-xmind&quot;:300,&quot;tencent-docs-routing&quot;:300,&quot;tencent-docx&quot;:300,&quot;tencent-docs-sheet-generation&quot;:300,&quot;tencent-docs-sheetagent&quot;:300,&quot;wecom-wedrive-reference&quot;:300}                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SKILL_TOOL_CHAR_BUDGET</td>
+                    <td>
+                        30000                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_SKIP_GIT_BASH_CHECK</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>CODEBUDDY_TOOL_CALL_ID</td>
+                    <td>
+                        call_00_mvIEzHaTNaiRM9mIxHVS0670                    </td>
+                </tr>
+                                <tr>
+                    <td>COMMONPROGRAMFILES</td>
+                    <td>
+                        C:\Program Files\Common Files                    </td>
+                </tr>
+                                <tr>
+                    <td>COMPUTERNAME</td>
+                    <td>
+                        WIN-3S664CLOMHO                    </td>
+                </tr>
+                                <tr>
+                    <td>COMSPEC</td>
+                    <td>
+                        C:\Windows\system32\cmd.exe                    </td>
+                </tr>
+                                <tr>
+                    <td>CommonProgramFiles(x86)</td>
+                    <td>
+                        C:\Program Files (x86)\Common Files                    </td>
+                </tr>
+                                <tr>
+                    <td>CommonProgramW6432</td>
+                    <td>
+                        C:\Program Files\Common Files                    </td>
+                </tr>
+                                <tr>
+                    <td>DISABLE_AUTOUPDATER</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>DISABLE_TELEMETRY</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>DriverData</td>
+                    <td>
+                        C:\Windows\System32\Drivers\DriverData                    </td>
+                </tr>
+                                <tr>
+                    <td>ELECTRON_RUN_AS_NODE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>EXEPATH</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\vendor\PortableGit\bin                    </td>
+                </tr>
+                                <tr>
+                    <td>GALILEO_ENABLE</td>
+                    <td>
+                        true                    </td>
+                </tr>
+                                <tr>
+                    <td>GALILEO_SDK_READY</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>GENIE_TRASH_DIR</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\vendor\genie-trash                    </td>
+                </tr>
+                                <tr>
+                    <td>GIT_PAGER</td>
+                    <td>
+                        cat                    </td>
+                </tr>
+                                <tr>
+                    <td>GIT_TERMINAL_PROMPT</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>HGPAGER</td>
+                    <td>
+                        cat                    </td>
+                </tr>
+                                <tr>
+                    <td>HOME</td>
+                    <td>
+                        C:\Users\Administrator                    </td>
+                </tr>
+                                <tr>
+                    <td>HOMEDRIVE</td>
+                    <td>
+                        C:                    </td>
+                </tr>
+                                <tr>
+                    <td>HOMEPATH</td>
+                    <td>
+                        \Users\Administrator                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTPS_PROXY</td>
+                    <td>
+                        http://127.0.0.1:60365                    </td>
+                </tr>
+                                <tr>
+                    <td>HTTP_PROXY</td>
+                    <td>
+                        http://127.0.0.1:60365                    </td>
+                </tr>
+                                <tr>
+                    <td>IN_DOCKER</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>LANG</td>
+                    <td>
+                        en_US.UTF-8                    </td>
+                </tr>
+                                <tr>
+                    <td>LC_ALL</td>
+                    <td>
+                        C.UTF-8                    </td>
+                </tr>
+                                <tr>
+                    <td>LESSCHARSET</td>
+                    <td>
+                        utf-8                    </td>
+                </tr>
+                                <tr>
+                    <td>LESSHISTFILE</td>
+                    <td>
+                        -                    </td>
+                </tr>
+                                <tr>
+                    <td>LOCALAPPDATA</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local                    </td>
+                </tr>
+                                <tr>
+                    <td>LOGONSERVER</td>
+                    <td>
+                        \\WIN-3S664CLOMHO                    </td>
+                </tr>
+                                <tr>
+                    <td>MANPAGER</td>
+                    <td>
+                        cat                    </td>
+                </tr>
+                                <tr>
+                    <td>MSYS</td>
+                    <td>
+                        winsymlinks:nativestrict                    </td>
+                </tr>
+                                <tr>
+                    <td>MSYSTEM</td>
+                    <td>
+                        MINGW64                    </td>
+                </tr>
+                                <tr>
+                    <td>NODE_EXTRA_CA_CERTS</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\system-ca-bundle.pem                    </td>
+                </tr>
+                                <tr>
+                    <td>NODE_OPTIONS</td>
+                    <td>
+                        --require=&quot;D:/Users/Administrator/AppData/Local/Programs/WorkBuddy/resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/node-language-shim.cjs&quot;                    </td>
+                </tr>
+                                <tr>
+                    <td>NO_PROXY</td>
+                    <td>
+                        127.0.0.1,localhost,::1                    </td>
+                </tr>
+                                <tr>
+                    <td>NO_UPDATE_NOTIFIER</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>NUMBER_OF_PROCESSORS</td>
+                    <td>
+                        12                    </td>
+                </tr>
+                                <tr>
+                    <td>OLDPWD</td>
+                    <td>
+                        C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57                    </td>
+                </tr>
+                                <tr>
+                    <td>ORIGINAL_XDG_CURRENT_DESKTOP</td>
+                    <td>
+                        undefined                    </td>
+                </tr>
+                                <tr>
+                    <td>OS</td>
+                    <td>
+                        Windows_NT                    </td>
+                </tr>
+                                <tr>
+                    <td>OTEL_LOG_RAW_API_BODIES</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>OneDrive</td>
+                    <td>
+                        C:\Users\Administrator\OneDrive                    </td>
+                </tr>
+                                <tr>
+                    <td>PAGER</td>
+                    <td>
+                        cat                    </td>
+                </tr>
+                                <tr>
+                    <td>PATH</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>PATHEXT</td>
+                    <td>
+                        .COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC                    </td>
+                </tr>
+                                <tr>
+                    <td>PLAYWRIGHT_MCP_NO_SANDBOX</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>PLINK_PROTOCOL</td>
+                    <td>
+                        ssh                    </td>
+                </tr>
+                                <tr>
+                    <td>PROCESSOR_ARCHITECTURE</td>
+                    <td>
+                        AMD64                    </td>
+                </tr>
+                                <tr>
+                    <td>PROCESSOR_IDENTIFIER</td>
+                    <td>
+                        Intel64 Family 6 Model 154 Stepping 3, GenuineIntel                    </td>
+                </tr>
+                                <tr>
+                    <td>PROCESSOR_LEVEL</td>
+                    <td>
+                        6                    </td>
+                </tr>
+                                <tr>
+                    <td>PROCESSOR_REVISION</td>
+                    <td>
+                        9a03                    </td>
+                </tr>
+                                <tr>
+                    <td>PROGRAMFILES</td>
+                    <td>
+                        C:\Program Files                    </td>
+                </tr>
+                                <tr>
+                    <td>PSModulePath</td>
+                    <td>
+                        C:\Program Files\WindowsPowerShell\Modules;C:\Windows\system32\WindowsPowerShell\v1.0\Modules                    </td>
+                </tr>
+                                <tr>
+                    <td>PUBLIC</td>
+                    <td>
+                        C:\Users\Public                    </td>
+                </tr>
+                                <tr>
+                    <td>PWD</td>
+                    <td>
+                        C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57/vmqphp                    </td>
+                </tr>
+                                <tr>
+                    <td>PYTHONDONTWRITEBYTECODE</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>PYTHONIOENCODING</td>
+                    <td>
+                        utf-8                    </td>
+                </tr>
+                                <tr>
+                    <td>PYTHONPATH</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim                    </td>
+                </tr>
+                                <tr>
+                    <td>PYTHONUTF8</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>ProgramData</td>
+                    <td>
+                        C:\ProgramData                    </td>
+                </tr>
+                                <tr>
+                    <td>ProgramFiles(x86)</td>
+                    <td>
+                        C:\Program Files (x86)                    </td>
+                </tr>
+                                <tr>
+                    <td>ProgramW6432</td>
+                    <td>
+                        C:\Program Files                    </td>
+                </tr>
+                                <tr>
+                    <td>SANDBOX_CENTER_IPC_ADDRESS</td>
+                    <td>
+                        \\.\pipe\WorkBuddy_SandboxCenter_5195f984cffa3c4a_7196                    </td>
+                </tr>
+                                <tr>
+                    <td>SANDBOX_CENTER_UID</td>
+                    <td>
+                        b96d20bd-2df3-4978-a773-2d52058c455f                    </td>
+                </tr>
+                                <tr>
+                    <td>SESSIONNAME</td>
+                    <td>
+                        Console                    </td>
+                </tr>
+                                <tr>
+                    <td>SHLVL</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>SYSTEMDRIVE</td>
+                    <td>
+                        C:                    </td>
+                </tr>
+                                <tr>
+                    <td>SYSTEMD_PAGER</td>
+                    <td>
+                        cat                    </td>
+                </tr>
+                                <tr>
+                    <td>SYSTEMROOT</td>
+                    <td>
+                        C:\Windows                    </td>
+                </tr>
+                                <tr>
+                    <td>TEMP</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp                    </td>
+                </tr>
+                                <tr>
+                    <td>TENCENT_DOCS_LOCAL_MCP</td>
+                    <td>
+                        http://127.0.0.1:39099/mcp                    </td>
+                </tr>
+                                <tr>
+                    <td>TENCENT_DOCS_LOCAL_SERVER</td>
+                    <td>
+                        http://127.0.0.1:39099                    </td>
+                </tr>
+                                <tr>
+                    <td>TERM</td>
+                    <td>
+                        dumb                    </td>
+                </tr>
+                                <tr>
+                    <td>TMP</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp                    </td>
+                </tr>
+                                <tr>
+                    <td>TMPDIR</td>
+                    <td>
+                        C:\Users\Administrator\AppData\Local\Temp                    </td>
+                </tr>
+                                <tr>
+                    <td>TRACEPARENT</td>
+                    <td>
+                        00-a15a33f27fad47babfebd813113f734c-63747f4ec1973fd1-01                    </td>
+                </tr>
+                                <tr>
+                    <td>USERDOMAIN</td>
+                    <td>
+                        WIN-3S664CLOMHO                    </td>
+                </tr>
+                                <tr>
+                    <td>USERDOMAIN_ROAMINGPROFILE</td>
+                    <td>
+                        WIN-3S664CLOMHO                    </td>
+                </tr>
+                                <tr>
+                    <td>USERNAME</td>
+                    <td>
+                        Administrator                    </td>
+                </tr>
+                                <tr>
+                    <td>USERPROFILE</td>
+                    <td>
+                        C:\Users\Administrator                    </td>
+                </tr>
+                                <tr>
+                    <td>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WEBVIEW2_BROWSER_EXECUTABLE_FOLDER</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WEBVIEW2_PIPE_FOR_SCRIPT_DEBUGGER</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WEBVIEW2_RELEASE_CHANNEL_PREFERENCE</td>
+                    <td>
+                        0                    </td>
+                </tr>
+                                <tr>
+                    <td>WEBVIEW2_USER_DATA_FOLDER</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_CLI_ADDITIONAL_HEADERS_AGENT_TICKET</td>
+                    <td>
+                        {&quot;X-WeCom-Agent-Ticket&quot;:&quot;agt1-h39TuQqGLMUROeHv2miHhukXgQVLZLDSgk59pjMAG7N0wQU1fSmpay1A9ffMQyoSll1rev1UMSlIHcLXGPsjx9S0KFTYSZLllpzcZvlvEA7wPsdkyXR4fS8LbcMBY-SW84cTFC-REHSsIqsuTDLqKSaYvbnAsqplWDaECQo7TRk&quot;}                    </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_CLI_ADDITIONAL_HEADERS_CUSTOMER_USERID</td>
+                    <td>
+                        {&quot;X-WeCom-Customer-Userid&quot;:&quot;b96d20bd-2df3-4978-a773-2d52058c455f&quot;}                    </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_CLI_ADDITIONAL_HEADERS_ENTERPRISE_TYPE</td>
+                    <td>
+                        {&quot;X-WeCom-Enterprise-Type&quot;:&quot;3&quot;}                    </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_CLI_CONFIG_DIR</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\connectors\b96d20bd-2df3-4978-a773-2d52058c455f\wecom-cli\personal                    </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_MEDIA_API_EXTRA_QUERY</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WECOM_MEDIA_UPLOAD_BASE_URL</td>
+                    <td>
+                                            </td>
+                </tr>
+                                <tr>
+                    <td>WINDIR</td>
+                    <td>
+                        C:\Windows                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APPLICATION_NAME</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APP_DEEPLINK_SCHEME</td>
+                    <td>
+                        workbuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APP_LIFETIME_JOB</td>
+                    <td>
+                        Local\WBAppJob-7196-5c88a71075b5e201                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APP_NAME</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APP_PATH</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_APP_VERSION</td>
+                    <td>
+                        5.11.3                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_CLIENT_USER_AGENT</td>
+                    <td>
+                        Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) WorkBuddy/5.11.3 Chrome/138.0.7204.251 Electron/37.10.3 Safari/537.36                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_CONFIG_DIR</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_DAEMON_CATALOG_STDIO</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_DATA_FOLDER_NAME</td>
+                    <td>
+                        .workbuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_EXTRA_PATHS</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6;C:\Users\Administrator\.workbuddy\binaries\node\versions\.locks;C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12;C:\Users\Administrator\.workbuddy\binaries\node\cli-connector-packages;C:\Users\Administrator\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\Administrator\.workbuddy\external-packages\pdf-cli                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_FS_PROTECTION_ROLE</td>
+                    <td>
+                        daemon                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_GPU_DEVICE_NAME</td>
+                    <td>
+                        NVIDIA GeForce RTX 4050 Laptop GPU                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_IS_PACKAGED</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_LOCALE</td>
+                    <td>
+                        zh-CN                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_MENU_LOCALE</td>
+                    <td>
+                        zh-CN                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_NODE_ENV</td>
+                    <td>
+                        production                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_PAC_RPC_SOCKET</td>
+                    <td>
+                        \\.\pipe\workbuddy-pac-23408-c91345f1e7fabede                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_PAC_RPC_TOKEN</td>
+                    <td>
+                        nmG0bKyUhQf1vqJRCP0Im4Wc8qgWEuZE                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_PRODUCT_NAME</td>
+                    <td>
+                        WorkBuddy                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_PROMPT_TEMPLATES_DIR</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\resources\templates                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_RESOURCES_PATH</td>
+                    <td>
+                        D:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_STARTUP_DATE</td>
+                    <td>
+                        2026-11-17                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_STARTUP_PID</td>
+                    <td>
+                        7196                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_STARTUP_TIME</td>
+                    <td>
+                        211045                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_USER_DATA_DIR</td>
+                    <td>
+                        C:\Users\Administrator\.workbuddy\app                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_VLM_AUTH_TOKEN</td>
+                    <td>
+                        dw4HCT11io2llXDFzKTppADESagmpFTkwvs04GJjoH8                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_VLM_CHAT_URL</td>
+                    <td>
+                        http://127.0.0.1:59101/skills/vlm/chat                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_VLM_CONTEXT</td>
+                    <td>
+                        eyJzZXNzaW9uSWQiOiIzNDlmODBlOC01YWExLTRjODAtODRhYy1lNTczZDkzODVjMGUifQ.0G3TmOAviPGW7TALsyWNc9avfW5yz935YbYh9qWCq6U                    </td>
+                </tr>
+                                <tr>
+                    <td>WORKBUDDY_VLM_MODEL</td>
+                    <td>
+                        kinfra-office-agent                    </td>
+                </tr>
+                                <tr>
+                    <td>ZES_ENABLE_SYSMAN</td>
+                    <td>
+                        1                    </td>
+                </tr>
+                                <tr>
+                    <td>_</td>
+                    <td>
+                        C:/Users/Administrator/WorkBuddy/2026-11-27-17-46-57/tools/php74/php.exe                    </td>
+                </tr>
+                                <tr>
+                    <td>editor_sdk_port</td>
+                    <td>
+                        39099                    </td>
+                </tr>
+                                <tr>
+                    <td>http_proxy</td>
+                    <td>
+                        http://127.0.0.1:60365                    </td>
+                </tr>
+                                <tr>
+                    <td>https_proxy</td>
+                    <td>
+                        http://127.0.0.1:60365                    </td>
+                </tr>
+                                <tr>
+                    <td>LSBOX_SHMEM_NAME</td>
+                    <td>
+                        Local\LiteSandbox_29412_349f80e8-5aa1-4c80-84ac-e573d9385c0e                    </td>
+                </tr>
+                                <tr>
+                    <td>LSBOX_AUDIT_SHMEM</td>
+                    <td>
+                        Local\LiteSandbox_Audit_29412_880610875                    </td>
+                </tr>
+                                <tr>
+                    <td>SANDBOX_IPC_TRACE_PARENT</td>
+                    <td>
+                        ts-msg-377                    </td>
+                </tr>
+                                <tr>
+                    <td>SANDBOX_IPC_TRACE_SESSION</td>
+                    <td>
+                        349f80e8-5aa1-4c80-84ac-e573d9385c0e                    </td>
+                </tr>
+                            </tbody>
+                    </table>
+                <table>
+                        <caption>ThinkPHP Constants<small>empty</small></caption>
+                    </table>
+            </div>
+    
+    <div class="copyright">
+        <a title="官方网站" href="http://www.thinkphp.cn">ThinkPHP</a> 
+        <span>V5.1.35 LTS</span> 
+        <span>{ 十年磨一剑-为API开发设计的高性能框架 }</span>
+    </div>
+        <script>
+        var LINE = 568;
+
+        function $(selector, node){
+            var elements;
+
+            node = node || document;
+            if(document.querySelectorAll){
+                elements = node.querySelectorAll(selector);
+            } else {
+                switch(selector.substr(0, 1)){
+                    case '#':
+                        elements = [node.getElementById(selector.substr(1))];
+                        break;
+                    case '.':
+                        if(document.getElementsByClassName){
+                            elements = node.getElementsByClassName(selector.substr(1));
+                        } else {
+                            elements = get_elements_by_class(selector.substr(1), node);
+                        }
+                        break;
+                    default:
+                        elements = node.getElementsByTagName();
+                }
+            }
+            return elements;
+
+            function get_elements_by_class(search_class, node, tag) {
+                var elements = [], eles, 
+                    pattern  = new RegExp('(^|\\s)' + search_class + '(\\s|$)');
+
+                node = node || document;
+                tag  = tag  || '*';
+
+                eles = node.getElementsByTagName(tag);
+                for(var i = 0; i < eles.length; i++) {
+                    if(pattern.test(eles[i].className)) {
+                        elements.push(eles[i])
+                    }
+                }
+
+                return elements;
+            }
+        }
+
+        $.getScript = function(src, func){
+            var script = document.createElement('script');
+            
+            script.async  = 'async';
+            script.src    = src;
+            script.onload = func || function(){};
+            
+            $('head')[0].appendChild(script);
+        }
+
+        ;(function(){
+            var files = $('.toggle');
+            var ol    = $('ol', $('.prettyprint')[0]);
+            var li    = $('li', ol[0]);   
+
+            // 短路径和长路径变换
+            for(var i = 0; i < files.length; i++){
+                files[i].ondblclick = function(){
+                    var title = this.title;
+
+                    this.title = this.innerHTML;
+                    this.innerHTML = title;
+                }
+            }
+
+            // 设置出错行
+            var err_line = $('.line-' + LINE, ol[0])[0];
+            err_line.className = err_line.className + ' line-error';
+
+            $.getScript('//cdn.bootcss.com/prettify/r298/prettify.min.js', function(){
+                prettyPrint();
+
+                // 解决Firefox浏览器一个很诡异的问题
+                // 当代码高亮后，ol的行号莫名其妙的错位
+                // 但是只要刷新li里面的html重新渲染就没有问题了
+                if(window.navigator.userAgent.indexOf('Firefox') >= 0){
+                    ol[0].innerHTML = ol[0].innerHTML;
+                }
+            });
+
+        })();
+    </script>
+    </body>
+</html>

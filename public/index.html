@@ -1,0 +1,201 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>小罗斯监控 · 登录</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="shortcut icon" href="favicon.ico" />
+    <script src="https://lib.baomitu.com/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://lib.baomitu.com/layer/3.1.1/layer.js"></script>
+    <style>
+        :root{
+            --blue:#007aff; --text:#1c1c1e; --text3:#8e8e93;
+            --sep:rgba(60,60,67,.12);
+            --font:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{height:100%}
+        body{
+            font-family:var(--font); color:var(--text);
+            background:#eef1f8;
+            display:flex; align-items:center; justify-content:center;
+            min-height:100vh; padding:24px; overflow:hidden;
+            -webkit-font-smoothing:antialiased;
+        }
+        /* 动态渐变光斑背景 */
+        .blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none}
+        .b1{width:460px;height:460px;background:#7d8cff;top:-140px;left:-120px;animation:float1 16s ease-in-out infinite}
+        .b2{width:400px;height:400px;background:#5ac8fa;bottom:-160px;right:-100px;animation:float2 19s ease-in-out infinite}
+        .b3{width:340px;height:340px;background:#ff9ec4;top:40%;left:55%;animation:float3 22s ease-in-out infinite;opacity:.35}
+        @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,50px)}}
+        @keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-40px)}}
+        @keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,30px) scale(1.15)}}
+
+        .login-card{
+            position:relative; z-index:1;
+            width:100%; max-width:420px;
+            background:rgba(255,255,255,.72);
+            -webkit-backdrop-filter:saturate(180%) blur(26px);
+            backdrop-filter:saturate(180%) blur(26px);
+            border:1px solid rgba(255,255,255,.6);
+            border-radius:28px;
+            box-shadow:0 24px 70px rgba(30,40,90,.16),0 4px 16px rgba(30,40,90,.06);
+            padding:44px 40px 36px;
+            animation:card-in .7s cubic-bezier(.2,.8,.3,1) both;
+        }
+        @keyframes card-in{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+
+        .logo{
+            width:60px;height:60px;border-radius:18px;margin:0 auto 18px;
+            background:linear-gradient(135deg,#5e5ce6,#007aff);
+            box-shadow:0 10px 24px rgba(94,92,230,.35);
+            display:flex;align-items:center;justify-content:center;
+            color:#fff;font-size:30px;
+            animation:logo-float 5s ease-in-out infinite;
+        }
+        @keyframes logo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        .brand{text-align:center;margin-bottom:30px}
+        .brand h1{font-size:26px;font-weight:700;letter-spacing:-.6px}
+        .brand p{font-size:13px;color:var(--text3);margin-top:6px}
+
+        /* 浮动标签输入框 */
+        .field{position:relative;margin-bottom:16px}
+        .field input{
+            width:100%;height:54px;
+            border:1.5px solid var(--sep);border-radius:14px;
+            background:rgba(255,255,255,.85);
+            padding:18px 16px 6px;font-size:15px;font-family:var(--font);
+            color:var(--text);outline:none;
+            transition:border-color .2s,box-shadow .2s;
+        }
+        .field label{
+            position:absolute;left:17px;top:17px;font-size:15px;color:var(--text3);
+            pointer-events:none;transition:.2s cubic-bezier(.2,.8,.3,1);
+        }
+        .field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,122,255,.12)}
+        .field input:focus + label,
+        .field input:not(:placeholder-shown) + label{
+            top:7px;font-size:11px;color:var(--blue);font-weight:500;
+        }
+        .field.filled label{top:7px;font-size:11px;color:var(--text3)}
+
+        .btn-login{
+            width:100%;height:52px;border:none;border-radius:14px;
+            background:linear-gradient(135deg,#007aff,#5e5ce6);
+            color:#fff;font-size:16px;font-weight:600;font-family:var(--font);
+            cursor:pointer;margin-top:10px;
+            box-shadow:0 8px 22px rgba(0,122,255,.32);
+            transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s,filter .18s;
+        }
+        .btn-login:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,122,255,.4);filter:brightness(1.05)}
+        .btn-login:active{transform:translateY(0) scale(.98)}
+
+        .links{display:flex;justify-content:space-between;margin-top:18px;font-size:13px}
+        .links a{color:var(--blue);text-decoration:none;cursor:pointer}
+        .links a:hover{text-decoration:underline}
+
+        .footer{text-align:center;margin-top:26px;font-size:12px;color:var(--text3)}
+        .status-tip{
+            margin-top:16px;padding:11px 14px;border-radius:12px;
+            background:rgba(255,59,48,.08);color:#c62828;font-size:12px;line-height:1.6;
+            display:none;
+        }
+        @media(max-width:480px){ .login-card{padding:36px 26px 28px} }
+    </style>
+</head>
+<body>
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+    <div class="login-card">
+        <div class="logo" style="font-size:28px;font-weight:700">¥</div>
+        <div class="brand">
+            <h1>小罗斯监控</h1>
+            <p>个人用户收款解决方案 · 管理后台</p>
+        </div>
+
+        <form onsubmit="return login();">
+            <div class="field">
+                <input type="text" id="user" name="user" placeholder=" " autocomplete="username" />
+                <label for="user">账号</label>
+            </div>
+            <div class="field">
+                <input type="password" id="pass" name="pass" placeholder=" " autocomplete="current-password" />
+                <label for="pass">密码</label>
+            </div>
+            <button type="submit" class="btn-login" id="login2">登 录</button>
+        </form>
+
+        <div class="links">
+            <a href="#about" id="aboutLink">关于 小罗斯监控</a>
+            <a href="javascript:void(0)">服务状态 ↗</a>
+        </div>
+
+        <div class="status-tip" id="envTip"></div>
+        <div class="footer">&copy; 小罗斯监控 · 开源免费 · 请勿用于非法用途</div>
+    </div>
+
+<script>
+    var AGREEMENT =
+        '<div style="font-size:13px;line-height:1.9;color:#444;text-align:left">'+
+        '<p>1、小罗斯监控为个人开发者提供支付宝、微信的免签约收款解决方案，用于个人开发者捐赠列表的自动更新。</p>'+
+        '<p>2、小罗斯监控为开源免费产品，请勿二次出售。</p>'+
+        '<p>3、小罗斯监控仅供交流学习使用，请勿用于商业用途。</p>'+
+        '<p>4、请遵守相关法律法规，请勿用于非法用途。</p>'+
+        '<p>5、如您不同意以上说明，请勿使用本程序。</p></div>';
+
+    function login(){
+        try{
+            var $btn = $('#login2');
+            $btn.prop('disabled', true).text('登录中…');
+            $.post("login", "user="+$("#user").val()+"&pass="+$("#pass").val(), function(data){
+                $btn.prop('disabled', false).text('登 录');
+                layer.msg(data.msg);
+                if (data.code == 1){
+                    layer.confirm(AGREEMENT, {btn:['我同意并愿意遵守','我不同意'], title:'使用协议', area:'440px'},
+                        function(){ window.location.href = "aaa.html"; },
+                        function(){ layer.msg('请您自行删除本程序！'); }
+                    );
+                }
+            }).fail(function(){
+                $btn.prop('disabled', false).text('登 录');
+                layer.alert('登录请求失败，请检查伪静态与数据库配置！');
+            });
+        }catch(e){
+            layer.alert('程序出错，请检查：<br>1、伪静态是否设置成功<br>2、是否配置好数据库账号密码并导入数据表');
+        }
+        return false;
+    }
+
+    // 运行环境检测（伪静态 / PHP 版本）
+    try{
+        $.ajax({
+            type:"POST", url:"index/index/getReturn",
+            success:function(){},
+            error:function(xhr){
+                var tip = $('#envTip'); tip.show();
+                if (xhr.status == 404){
+                    tip.html('⚠️ 运行环境检测：伪静态规则未设置！<br>宝塔服务器：网站 → 设置 → 伪静态 → 选 thinkphp → 保存；<br>虚拟主机（Apache）：确认 public/.htaccess 文件已上传（FTP 要开启"显示隐藏文件"才看得到它）。');
+                }else{
+                    tip.html('⚠️ 运行环境检测：PHP 版本需大于等于 5.6（推荐 7.4）。');
+                }
+            }
+        });
+    }catch(e){}
+
+    // 回车登录
+    $(document).on('keydown', function(e){ if(e.key==='Enter') login(); });
+
+    // 关于弹窗
+    $('#aboutLink').on('click', function(e){
+        e.preventDefault();
+        layer.open({type:1, title:'关于 小罗斯监控', area:'420px',
+            content:'<div style="padding:22px;font-size:13px;line-height:1.9;color:#444">小罗斯监控是为个人开发者提供的支付宝、微信免签约收款方案。开源免费，仅供交流学习。<br><br>服务端基于 ThinkPHP，监控端监听通知栏实现免签收款。</div>'});
+    });
+
+    // 未安装时自动跳转到安装向导
+    fetch('install.php?act=status').then(function(r){ return r.json(); }).then(function(d){
+        if (d && d.installed === false) { location.href = 'install.php'; }
+    }).catch(function(){});
+</script>
+</body>
+</html>

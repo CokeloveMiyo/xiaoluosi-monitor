@@ -1,0 +1,15 @@
+# 小罗斯监控 · 虚拟主机模式（Apache 服务器）
+# 宝塔用户请忽略本文件：在网站设置里把「运行目录」改为 /public 即可，无需本文件
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 禁止访问程序目录
+RewriteRule ^(application|config|runtime|thinkphp|extend|vendor|route)(/.*)?$ - [F,L]
+
+# 禁止访问 SQL / 配置 / 文档类文件
+RewriteRule \.(sql|lock|phar|md|yml|env)$ - [F,L]
+
+# 其余请求全部转发到 public 目录
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ public/$1 [QSA,L]
+</IfModule>

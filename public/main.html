@@ -1,0 +1,552 @@
+<div class="dash">
+    <!-- 顶部问候 + 实时状态 -->
+    <div class="dash-head">
+        <div class="dash-head-left">
+            <div class="page-title" id="greeting">你好，管理员</div>
+            <div class="page-subtitle"><span id="todayStr"></span> · 实时收款数据概览</div>
+        </div>
+        <div class="live-pill" id="livePill">
+            <span class="live-dot"></span><span id="liveText">数据加载中</span>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-ico"><i class="layui-icon">&#xe63c;</i></div>
+            <div class="stat-label">今日订单</div>
+            <div class="stat-value"><span id="todayOrder">0</span><em>笔</em></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-ico"><i class="layui-icon">&#xe605;</i></div>
+            <div class="stat-label">今日成功</div>
+            <div class="stat-value"><span id="todaySuccessOrder">0</span><em>笔</em></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-ico"><i class="layui-icon">&#xe62d;</i></div>
+            <div class="stat-label">今日过期/失败</div>
+            <div class="stat-value"><span id="todayCloseOrder">0</span><em>笔</em></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-ico"><i class="layui-icon">&#xe65e;</i></div>
+            <div class="stat-label">今日收入</div>
+            <div class="stat-value"><em class="cur">¥</em><span id="todayMoney">0</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8l3.5 4 3.5-4M12 12v5M9.5 13.5h5M9.5 15.5h5"/></svg></div>
+            <div class="stat-label">累计收入</div>
+            <div class="stat-value"><em class="cur">¥</em><span id="countMoney">0</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-ico"><i class="layui-icon">&#xe628;</i></div>
+            <div class="stat-label">累计订单</div>
+            <div class="stat-value"><span id="countOrder">0</span><em>笔</em></div>
+        </div>
+    </div>
+
+    <!-- 图表区 -->
+    <div class="chart-grid">
+        <div class="card chart-card trend-card">
+            <div class="trend-head">
+                <div class="card-title">近 7 天收款趋势</div>
+                <div class="trend-toggle" id="trendToggle">
+                    <button type="button" class="tt-btn active" data-mode="money">收款金额 (¥)</button>
+                    <button type="button" class="tt-btn" data-mode="count">订单笔数</button>
+                </div>
+            </div>
+            <div class="canvas-wrap">
+                <canvas id="trendChart"></canvas>
+                <div class="trend-tip" id="trendTip"></div>
+            </div>
+        </div>
+        <div class="card chart-card">
+            <div class="card-title">收款渠道占比</div>
+            <div class="donut-wrap">
+                <canvas id="channelChart"></canvas>
+            </div>
+            <div class="donut-legend">
+                <div><i class="lg lg-green"></i>微信 <b id="wxPct">0%</b></div>
+                <div><i class="lg lg-zfb"></i>支付宝 <b id="zfbPct">0%</b></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 状态分布 + 系统信息 -->
+    <div class="chart-grid bottom-grid">
+        <div class="card">
+            <div class="card-title">订单状态分布</div>
+            <div id="statusBars" class="status-bars"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">运行环境</div>
+            <table class="sysinfo-table">
+                <tr><td>操作系统</td><td id="PHP_OS">—</td></tr>
+                <tr><td>服务器引擎</td><td id="SERVER">—</td></tr>
+                <tr><td>PHP 版本</td><td id="PHP_VERSION">—</td></tr>
+                <tr><td>MySQL 版本</td><td id="MySql">—</td></tr>
+                <tr><td>ThinkPHP 版本</td><td id="Thinkphp">—</td></tr>
+                <tr><td>GD 库</td><td id="gd">—</td></tr>
+                <tr><td>主程序版本</td><td id="ver">—</td></tr>
+                <tr><td>运行时间</td><td id="RunTime">—</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ---------- 仪表盘 · 单强调色 / 无渐变 / 等宽数字 ---------- */
+.dash {
+  --accent: #2f6bff;
+  --accent-soft: #eef3ff;
+  --muted: #b7bcc6;
+  --ink: #1c1c1e;
+  --ink-2: #3c3c43;
+  --ink-3: #8e8e93;
+  --stroke: rgba(60, 60, 67, .10);
+  --surface: #ffffff;
+  max-width: 1500px; margin: 0 auto;
+}
+.dash-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.dash-head-left .page-title { font-size:26px; font-weight:600; margin:0 0 6px; line-height:1.25; }
+.dash-head-left .page-subtitle { margin:0; font-size:13px; color:var(--ink-3); }
+.live-pill {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--stroke);
+  border-radius:10px; padding:8px 14px; font-size:12px; color:var(--ink-2);
+  box-shadow:var(--shadow-sm); white-space:nowrap; margin-top:4px;
+  font-variant-numeric: tabular-nums;
+}
+.live-dot { width:7px; height:7px; border-radius:50%; background:#34c759; flex:none; }
+.live-dot.off { background:#e24b4a; }
+
+/* 统计卡：统一图标、无彩色阴影、无底部渐变条 */
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0 0 18px; }
+@media screen and (max-width:1180px){ .stat-grid{grid-template-columns:repeat(2,1fr)} }
+@media screen and (max-width:640px){ .stat-grid{grid-template-columns:1fr} }
+.stat-card {
+  background:var(--surface); border:1px solid var(--stroke);
+  border-radius:14px; padding:18px 20px; box-shadow:var(--shadow-sm);
+}
+.stat-ico {
+  width:38px; height:38px; border-radius:10px; margin-bottom:14px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--accent); background:var(--accent-soft); font-size:19px;
+}
+.stat-label { font-size:12px; color:var(--ink-3); margin-bottom:6px; }
+.stat-value {
+  font-size:28px; font-weight:600; color:var(--ink); line-height:1.2;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value em { font-size:13px; font-style:normal; font-weight:400; color:var(--ink-3); margin-left:4px; }
+.stat-value em.cur { font-size:17px; margin:0 2px 0 0; color:var(--ink-2); }
+
+/* 面板通用 */
+.dash .card { border-radius:14px; box-shadow:var(--shadow-sm); border:1px solid var(--stroke); }
+.dash .card-title { font-size:15px; font-weight:600; margin:0 0 18px; color:var(--ink); display:flex; align-items:center; gap:9px; }
+.dash .card-title .dot { width:3px; height:15px; border-radius:3px; background:var(--accent); }
+.chart-grid { display:grid; grid-template-columns:1.7fr 1fr; gap:16px; margin-bottom:16px; }
+.chart-card { min-height:320px; }
+.trend-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.trend-head .card-title { margin-bottom:0; }
+.trend-toggle { display:inline-flex; gap:2px; background:rgba(60,60,67,.06); border-radius:8px; padding:2px; }
+.tt-btn {
+  border:none; background:transparent; padding:5px 12px; font-size:12px;
+  color:var(--ink-3); border-radius:6px; cursor:pointer; line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+.tt-btn.active { background:#fff; color:var(--accent); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.trend-tip {
+  position:absolute; display:none; pointer-events:none; z-index:10;
+  background:#fff; border:1px solid var(--stroke); border-radius:8px;
+  box-shadow:0 4px 14px rgba(0,0,0,.10); padding:7px 11px;
+  font-size:12px; color:var(--ink-2); white-space:nowrap; line-height:1.7;
+  font-variant-numeric:tabular-nums;
+}
+.trend-tip b { color:var(--ink); font-weight:600; }
+.lg { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; vertical-align:0; }
+.lg-blue{background:var(--accent)} .lg-muted{background:var(--muted)}
+.lg-green{background:#07c160} .lg-zfb{background:#1677ff}
+.canvas-wrap { position:relative; height:250px; width:100%; }
+.canvas-wrap canvas { width:100% !important; height:100% !important; display:block; }
+canvas { display:block; }
+
+/* 环形图 */
+.donut-wrap { position:relative; width:190px; height:190px; margin:4px auto 8px; }
+.donut-wrap canvas { width:100% !important; height:100% !important; }
+.donut-legend { display:flex; justify-content:center; gap:24px; font-size:12px; color:var(--ink-2); margin-top:6px; }
+.donut-legend > div { border-radius:6px; padding:2px 4px; }
+.donut-legend > div.lg-on { background:var(--accent-soft); }
+.donut-legend b { margin-left:4px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* 状态条 */
+.status-bars { display:flex; flex-direction:column; gap:15px; padding-top:2px; }
+.status-row { display:flex; align-items:center; gap:12px; font-size:12px; }
+.status-row .sname { width:64px; color:var(--ink-2); flex:none; }
+.status-track { flex:1; height:8px; border-radius:8px; background:var(--bg); overflow:hidden; }
+.status-fill { height:100%; border-radius:8px; background:var(--accent); }
+.status-fill.lv-1 { background:#6d9bff; }
+.status-fill.lv-2 { background:#a9c2ff; }
+.status-fill.lv-3 { background:var(--muted); }
+.status-num { width:36px; text-align:right; color:var(--ink-2); font-variant-numeric:tabular-nums; flex:none; }
+
+/* 系统信息表 */
+.sysinfo-table { width:100%; border-collapse:collapse; font-size:12px; }
+.sysinfo-table td { padding:9px 2px; border-bottom:1px solid var(--stroke); }
+.sysinfo-table tr:last-child td { border-bottom:none; }
+.sysinfo-table td:first-child { color:var(--ink-3); }
+.sysinfo-table td:last-child { text-align:right; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+@media screen and (max-width:1100px){ .chart-grid{grid-template-columns:1fr} }
+</style>
+
+<script>
+$(function(){
+    var now = new Date();
+    var week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    $('#todayStr').text(now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+week[now.getDay()]);
+    var h = now.getHours();
+    $('#greeting').text((h<6?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好')+'，管理员');
+
+    // 数据直接赋值（无数字滚动动画）
+    function setNum(el, target, dec){
+        if (!el) return;
+        el.textContent = dec ? Number(target).toFixed(dec) : Math.round(target).toLocaleString();
+    }
+
+    $.post("admin/index/getMain", function(res){
+        if (res.code != 1) return;
+        var d = res.data;
+        setNum($('#todayOrder')[0], d.todayOrder);
+        setNum($('#todaySuccessOrder')[0], d.todaySuccessOrder);
+        setNum($('#todayCloseOrder')[0], d.todayCloseOrder);
+        setNum($('#todayMoney')[0], d.todayMoney, 2);
+        setNum($('#countMoney')[0], d.countMoney, 2);
+        setNum($('#countOrder')[0], d.countOrder);
+        $('#PHP_OS').text(d.PHP_OS); $('#SERVER').text(d.SERVER);
+        $('#PHP_VERSION').text(d.PHP_VERSION); $('#MySql').text(d.MySql);
+        $('#Thinkphp').text(d.Thinkphp); $('#gd').html(d.gd);
+        $('#ver').text(d.ver); $('#RunTime').text(d.RunTime);
+        $('#liveText').text('数据已同步');
+    }).fail(function(){
+        $('#liveText').text('数据同步失败');
+        $('#livePill .live-dot').addClass('off');
+    });
+
+    // HiDPI 画布适配
+    function setupCanvas(cv){
+        var rect = cv.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        cv.width = rect.width * dpr; cv.height = rect.height * dpr;
+        var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+        return {ctx:ctx, w:rect.width, h:rect.height};
+    }
+
+    var ACCENT = '#2f6bff', MUTED = '#b7bcc6', GRID = 'rgba(60,60,67,.08)', AXIS = '#8e8e93';
+    var WX_GREEN = '#07c160', ZFB_BLUE = '#1677ff';   // 渠道品牌色：微信绿 / 支付宝蓝
+    function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+    function animatePair(from, to, dur, step, done){
+        var t0 = performance.now();
+        function frame(now){
+            var p = Math.min(1, (now - t0) / dur);
+            step(from, to, easeOutCubic(p));
+            if (p < 1) requestAnimationFrame(frame);
+            else if (done) done();
+        }
+        requestAnimationFrame(frame);
+    }
+    function niceMax(v){
+        if (v <= 0) return 1;
+        var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+        var m = v / p;
+        var n = m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10;
+        return n * p;
+    }
+    function fmtAxis(v){
+        v = Math.round(v);
+        return v >= 1000 ? (Math.round(v/100)/10) + 'k' : String(v);
+    }
+
+    /* ---------- 折线趋势图：顶部切换 + 平滑变形动画 + 悬停提示 ---------- */
+    var trendState = { data:null, mode:'money', cur:null, curMax:1, hover:-1 };
+    var trendAnimId = 0;
+    var TIPD = {l:48, r:18, t:24, b:30};
+
+    function trendVals(){
+        return trendState.data.map(function(x){
+            return trendState.mode === 'money' ? Number(x.money) : Number(x.count);
+        });
+    }
+
+    function renderTrend(vals, max, hover){
+        var cv = $('#trendChart')[0];
+        var s = setupCanvas(cv), ctx = s.ctx, W = s.w, H = s.h;
+        var cw = W - TIPD.l - TIPD.r, ch = H - TIPD.t - TIPD.b;
+        var n = vals.length;
+        var pts = [];
+        for (var i=0;i<n;i++){
+            var x = TIPD.l + (n===1 ? cw/2 : cw*i/(n-1));
+            pts.push({x:x, y:TIPD.t + ch*(1 - Math.min(vals[i], max)/max)});
+        }
+        ctx.clearRect(0,0,W,H);
+        // 网格 + 坐标轴
+        ctx.strokeStyle=GRID; ctx.lineWidth=1;
+        ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle=AXIS;
+        ctx.textAlign='right'; ctx.textBaseline='middle';
+        for (var g=0;g<=3;g++){
+            var gy = TIPD.t + ch*g/3;
+            ctx.beginPath(); ctx.moveTo(TIPD.l,gy); ctx.lineTo(W-TIPD.r,gy); ctx.stroke();
+            ctx.fillText(fmtAxis(max*(1-g/3)), TIPD.l-8, gy);
+        }
+        ctx.textAlign='center'; ctx.textBaseline='top';
+        for (var i=0;i<n;i++){ ctx.fillText(trendState.data[i].date, pts[i].x, H-TIPD.b+8); }
+
+        // 悬停参考线
+        if (hover >= 0){
+            ctx.strokeStyle='rgba(47,107,255,.30)'; ctx.setLineDash([4,4]);
+            ctx.beginPath(); ctx.moveTo(pts[hover].x, TIPD.t); ctx.lineTo(pts[hover].x, TIPD.t+ch); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // 面积（渐变，随变形动画同步过渡）
+        ctx.beginPath(); ctx.moveTo(pts[0].x, TIPD.t+ch);
+        for (var i=0;i<n;i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[n-1].x, TIPD.t+ch); ctx.closePath();
+        var gr = ctx.createLinearGradient(0, TIPD.t, 0, TIPD.t+ch);
+        gr.addColorStop(0, 'rgba(47,107,255,.16)');
+        gr.addColorStop(1, 'rgba(47,107,255,0)');
+        ctx.fillStyle = gr; ctx.fill();
+
+        // 平滑曲线
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (var i=1;i<n;i++){
+            var p0=pts[i-1], p1=pts[i], mx=(p0.x+p1.x)/2;
+            ctx.bezierCurveTo(mx, p0.y, mx, p1.y, p1.x, p1.y);
+        }
+        ctx.strokeStyle=ACCENT; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.stroke();
+
+        // 数据点
+        for (var i=0;i<n;i++){
+            ctx.beginPath();
+            ctx.arc(pts[i].x, pts[i].y, i===hover ? 5 : 3.5, 0, Math.PI*2);
+            ctx.fillStyle='#fff'; ctx.fill();
+            ctx.strokeStyle=ACCENT; ctx.lineWidth=2; ctx.stroke();
+        }
+        return pts;
+    }
+
+    function switchTrend(mode){
+        if (!trendState.data || mode === trendState.mode) return;
+        trendState.hover = -1;
+        $('#trendTip').hide();
+        var from = { vals: trendState.cur.slice(), max: trendState.curMax };
+        trendState.mode = mode;
+        var tv = trendVals();
+        var to = { vals: tv, max: niceMax(Math.max.apply(null, tv)) };
+        var id = ++trendAnimId;
+        animatePair(from, to, 600, function(f, t, e){
+            if (id !== trendAnimId) return; // 连点切换时放弃旧动画
+            trendState.cur = f.vals.map(function(v, i){ return v + (t.vals[i] - v) * e; });
+            trendState.curMax = f.max + (t.max - f.max) * e;
+            renderTrend(trendState.cur, trendState.curMax, -1);
+        });
+    }
+
+    // 提示框跟随鼠标显示
+    function showTipAt(mx, my, i){
+        if (i < 0 || !trendState.data){ $('#trendTip').hide(); return; }
+        var d = trendState.data[i];
+        var html = trendState.mode === 'money'
+            ? '<b>'+d.date+'</b><br>收款金额：<b>¥'+Number(d.money).toFixed(2)+'</b>'
+            : '<b>'+d.date+'</b><br>订单笔数：<b>'+d.count+'</b> 笔';
+        var tip = $('#trendTip'), wrap = tip.parent();
+        tip.html(html).show();
+        var left = mx + 16;
+        if (left + tip.outerWidth() > wrap.width() - 4) left = mx - tip.outerWidth() - 16;
+        var top = my - tip.outerHeight() - 12;
+        if (top < 2) top = my + 16;
+        tip.css({ left: Math.max(4, left), top: Math.max(2, top) });
+    }
+
+    $('#trendToggle').on('click', '.tt-btn', function(){
+        $('.tt-btn').removeClass('active');
+        $(this).addClass('active');
+        switchTrend($(this).data('mode'));
+    });
+
+    $('#trendChart').on('mousemove', function(ev){
+        if (!trendState.data || !trendState.cur) return;
+        var rect = this.getBoundingClientRect();
+        var mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+        var n = trendState.data.length;
+        var cw = rect.width - TIPD.l - TIPD.r;
+        var best = -1, bd = 1e9;
+        for (var i=0;i<n;i++){
+            var x = TIPD.l + (n===1 ? cw/2 : cw*i/(n-1));
+            var d = Math.abs(mx - x);
+            if (d < bd){ bd = d; best = i; }
+        }
+        if (best !== trendState.hover){
+            trendState.hover = best;
+            renderTrend(trendState.cur, trendState.curMax, best);
+        }
+        showTipAt(mx, my, best);
+    }).on('mouseleave', function(){
+        trendState.hover = -1;
+        $('#trendTip').hide();
+        if (trendState.cur) renderTrend(trendState.cur, trendState.curMax, -1);
+    });
+
+    /* ---------- 环形渠道图：顺时针依次画出 + 点击段外移高亮 ---------- */
+    var donutState = { wx:0, zfb:0, prog:0, sel:-1 };
+
+    function renderDonut(){
+        var cv = $('#channelChart')[0];
+        var s = setupCanvas(cv), ctx = s.ctx;
+        var cx = s.w/2, cy = s.h/2, r = Math.min(s.w,s.h)/2 - 14, lw = 20;
+        var wx = donutState.wx, zfb = donutState.zfb;
+        var total = wx + zfb;
+        var wxPct = total ? Math.round(wx/total*100) : 0;
+        $('#wxPct').text(wxPct + '%');
+        $('#zfbPct').text((100-wxPct) + '%');
+        ctx.clearRect(0,0,s.w,s.h);
+        ctx.lineWidth = lw; ctx.lineCap = 'butt';
+        // 底环
+        ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+        ctx.strokeStyle = 'rgba(60,60,67,.07)'; ctx.stroke();
+        // 各段依次顺时针画出（入场动画按进度裁剪）
+        var segs = [
+            { name:'微信', v:wx, color:WX_GREEN },
+            { name:'支付宝', v:zfb, color:ZFB_BLUE }
+        ];
+        if (total > 0){
+            var sweep = Math.PI*2 * donutState.prog;
+            var start = -Math.PI/2;
+            var hasSel = donutState.sel >= 0 && donutState.prog >= 1;
+            for (var i=0;i<segs.length;i++){
+                var full = Math.PI*2 * (segs[i].v/total);
+                var end = Math.min(start + full, -Math.PI/2 + sweep);
+                if (end > start){
+                    ctx.save();
+                    var isSel = (i === donutState.sel) && hasSel;
+                    if (hasSel && !isSel) ctx.globalAlpha = 0.35; // 未选中段变淡
+                    if (isSel){
+                        // 选中段：沿中点角度外移 + 加粗
+                        var mid = (start + end) / 2;
+                        ctx.translate(Math.cos(mid)*8, Math.sin(mid)*8);
+                        ctx.lineWidth = lw + 4;
+                    }
+                    ctx.beginPath(); ctx.arc(cx,cy,r,start,end);
+                    ctx.strokeStyle = segs[i].color; ctx.stroke();
+                    ctx.restore();
+                }
+                start += full;
+                if (start >= -Math.PI/2 + sweep) break;
+            }
+        }
+        // 中心文字：未选中显示总数，选中显示该段名称和百分比
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        if (donutState.sel >= 0 && total){
+            var seg = segs[donutState.sel];
+            ctx.fillStyle = '#1c1c1e';
+            ctx.font = '600 26px -apple-system,"PingFang SC",sans-serif';
+            ctx.fillText(Math.round(seg.v/total*100) + '%', cx, cy + 2);
+            ctx.fillStyle = '#8e8e93';
+            ctx.font = '12px -apple-system,"PingFang SC",sans-serif';
+            ctx.fillText(seg.name + ' · ' + seg.v + ' 笔', cx, cy + 22);
+        } else {
+            ctx.fillStyle = '#1c1c1e';
+            ctx.font = '600 32px -apple-system,"PingFang SC",sans-serif';
+            ctx.fillText(String(total), cx, cy + 4);
+            ctx.fillStyle = '#8e8e93';
+            ctx.font = '12px -apple-system,"PingFang SC",sans-serif';
+            ctx.fillText('总笔数', cx, cy + 24);
+        }
+    }
+
+    function donutHit(mx, my){
+        var w = $('#channelChart').width(), h = $('#channelChart').height();
+        var cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 14, lw = 20;
+        var dx = mx-cx, dy = my-cy, dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < r - lw/2 - 4 || dist > r + lw/2 + 8) return -1;
+        var total = donutState.wx + donutState.zfb;
+        if (!total) return -1;
+        var rel = (Math.atan2(dy, dx) + Math.PI/2 + Math.PI*2) % (Math.PI*2);
+        if (rel < Math.PI*2 * donutState.wx/total) return donutState.wx ? 0 : -1;
+        return donutState.zfb ? 1 : -1;
+    }
+
+    $('#channelChart').on('click', function(ev){
+        var rect = this.getBoundingClientRect();
+        var seg = donutHit(ev.clientX - rect.left, ev.clientY - rect.top);
+        if (seg < 0){ if (donutState.sel !== -1){ donutState.sel = -1; renderDonut(); } return; }
+        donutState.sel = (donutState.sel === seg) ? -1 : seg;
+        renderDonut();
+        syncLegend();
+    }).on('mousemove', function(ev){
+        var rect = this.getBoundingClientRect();
+        this.style.cursor = donutHit(ev.clientX - rect.left, ev.clientY - rect.top) >= 0 ? 'pointer' : 'default';
+    });
+
+    // 点击下方图例同样可切换选中
+    $('.donut-legend > div').css('cursor', 'pointer').on('click', function(){
+        var idx = $(this).index();
+        donutState.sel = (donutState.sel === idx) ? -1 : idx;
+        renderDonut();
+        syncLegend();
+    });
+
+    function syncLegend(){
+        $('.donut-legend > div').each(function(i){
+            $(this).toggleClass('lg-on', donutState.sel === i);
+        });
+    }
+
+    /* ---------- 数据加载 ---------- */
+    $.post("admin/index/getChartData", function(res){
+        if (res.code != 1) return;
+        // 趋势图初始化
+        trendState.data = res.data.trend;
+        trendState.cur = trendVals();
+        trendState.curMax = niceMax(Math.max.apply(null, trendState.cur));
+        renderTrend(trendState.cur, trendState.curMax, -1);
+        // 环形图：顺时针入场动画
+        donutState.wx = Number(res.data.channel.wx) || 0;
+        donutState.zfb = Number(res.data.channel.zfb) || 0;
+        donutState.sel = -1;
+        animatePair({p:0}, {p:1}, 700, function(f, t, e){
+            donutState.prog = f.p + (t.p - f.p) * e;
+            renderDonut();
+        });
+        drawStatus(res.data.status);
+    }).fail(function(){
+        $('.canvas-wrap').html('<div style="color:var(--ink-3);font-size:13px;padding:40px;text-align:center">图表数据加载失败</div>');
+    });
+
+    var rt;
+    $(window).on('resize', function(){
+        clearTimeout(rt);
+        rt = setTimeout(function(){
+            if (trendState.cur) renderTrend(trendState.cur, trendState.curMax, trendState.hover);
+            if (donutState.prog) renderDonut();
+        }, 250);
+    });
+
+    // 状态分布条：单色系深浅，无动画
+    function drawStatus(st){
+        var rows = [
+            {n:'已完成', v:st.done, lv:''},
+            {n:'待支付', v:st.wait, lv:'lv-1'},
+            {n:'通知失败', v:st.fail, lv:'lv-2'},
+            {n:'已过期', v:st.expired, lv:'lv-3'}
+        ];
+        var max = Math.max.apply(null, rows.map(function(r){return r.v;}).concat([1]));
+        var html = '';
+        rows.forEach(function(r){
+            var pct = Math.round(r.v/max*100);
+            html += '<div class="status-row"><span class="sname">'+r.n+'</span>'+
+                    '<div class="status-track"><div class="status-fill '+r.lv+'" style="width:'+pct+'%"></div></div>'+
+                    '<span class="status-num">'+r.v+'</span></div>';
+        });
+        $('#statusBars').html(html);
+    }
+});
+</script>

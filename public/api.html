@@ -1,0 +1,489 @@
+<!-- API 调用说明（baseline-ui 重设计版）— 原版备份于 api.html.bak -->
+<style>
+:root{
+    --ink:#1c1c1e; --ink-2:#5b5f66; --ink-3:#8e8e93;
+    --bg:#f2f2f7; --card:#ffffff; --sep:rgba(60,60,67,.10);
+    --accent:#2f6bff; --accent-soft:rgba(47,107,255,.08);
+    --code-bg:#f6f7f9; --radius:12px;
+}
+*{ box-sizing:border-box; }
+.api-page{ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); font-size:14px; line-height:1.6; padding:4px 2px 32px; }
+.api-page h1{ font-size:22px; font-weight:700; margin:10px 0 4px; text-balance:balance; }
+.api-sub{ color:var(--ink-3); font-size:13px; margin-bottom:18px; }
+.api-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.doc-copy-btn{ flex:0 0 auto; margin-top:14px; font-size:13px; color:var(--ink-2); background:var(--card); border:1px solid var(--sep); border-radius:8px; padding:7px 14px; cursor:pointer; white-space:nowrap; font-family:inherit; }
+.doc-copy-btn:hover{ color:var(--accent); border-color:var(--accent); }
+.doc-copy-btn.is-done{ color:var(--accent); border-color:var(--accent); }
+
+/* 通用卡片 */
+.acard{ background:var(--card); border:1px solid var(--sep); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px; }
+
+/* 快速开始 */
+.quick-title{ font-size:13px; font-weight:600; color:var(--ink-2); margin-bottom:12px; }
+.qrow{ display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid var(--sep); }
+.qrow .qlabel{ flex:0 0 112px; color:var(--ink-2); font-size:13px; padding-top:8px; line-height:1.45; }
+.qrow .qval-wrap{ flex:1; min-width:0; }
+.qrow .qval{ flex:1; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; background:var(--code-bg); border-radius:8px; padding:8px 10px; word-break:break-all; font-variant-numeric:tabular-nums; margin-bottom:6px; }
+.qrow .qval:last-child{ margin-bottom:0; }
+.qrow .qval.is-empty{ color:var(--ink-3); }
+.step-tip{ font-size:12.5px; color:var(--ink-3); padding:0 0 8px 122px; border-top:1px dashed var(--sep); margin-top:0; padding-top:8px; }
+.step-tip b{ color:var(--ink-2); font-weight:600; }
+.qcopy{ margin-top:6px; }
+
+/* 端点区块 */
+.ep-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ep-name{ font-size:16px; font-weight:600; }
+.ep-path{ display:inline-flex; align-items:center; gap:8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; background:var(--accent-soft); color:var(--accent); border-radius:8px; padding:4px 10px; font-weight:500; }
+.ep-method{ font-size:11px; color:var(--ink-3); border:1px solid var(--sep); border-radius:6px; padding:2px 8px; letter-spacing:0; }
+.ep-desc{ color:var(--ink-2); font-size:13px; margin-top:6px; }
+
+/* 签名公式 */
+.formula{ background:var(--code-bg); border-radius:8px; padding:10px 14px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; margin:12px 0 4px; word-break:break-all; font-variant-numeric:tabular-nums; }
+.formula b{ color:var(--accent); font-weight:600; }
+.formula-label{ font-size:12px; color:var(--ink-3); margin-top:12px; }
+
+/* 示例 */
+.sample{ background:var(--code-bg); border-radius:8px; padding:10px 14px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--ink-2); word-break:break-all; margin:10px 0 4px; font-variant-numeric:tabular-nums; }
+
+/* 参数表 */
+.ptable{ width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+.ptable th{ text-align:left; font-size:12px; font-weight:600; color:var(--ink-3); padding:8px 10px; border-bottom:1px solid var(--sep); white-space:nowrap; }
+.ptable td{ padding:9px 10px; border-bottom:1px solid var(--sep); vertical-align:top; }
+.ptable tr:last-child td{ border-bottom:none; }
+.ptable td.pname{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; color:var(--ink); white-space:nowrap; font-weight:500; }
+.ptable td.pdesc{ color:var(--ink-2); }
+.tag{ display:inline-block; font-size:11px; border-radius:5px; padding:1px 7px; margin-right:6px; vertical-align:1px; white-space:nowrap; }
+.tag-req{ background:var(--accent-soft); color:var(--accent); }
+.tag-opt{ background:var(--code-bg); color:var(--ink-3); }
+.tag-type{ background:var(--code-bg); color:var(--ink-2); font-size:11px; border-radius:5px; padding:1px 7px; white-space:nowrap; }
+
+/* 折叠面板（details 原生，键盘可访问） */
+.api-page details{ background:var(--card); border:1px solid var(--sep); border-radius:var(--radius); margin-bottom:12px; overflow:hidden; }
+.api-page summary{ list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; gap:10px; font-size:15px; font-weight:600; }
+.api-page summary::-webkit-details-marker{ display:none; }
+.api-page summary .caret{ flex:0 0 auto; width:10px; height:10px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:rotate(-45deg); transition:transform .15s ease-out; margin-top:-4px; }
+.api-page details[open] summary .caret{ transform:rotate(45deg); margin-top:2px; }
+.api-page summary:hover{ background:#fafafb; }
+.api-body{ padding:4px 20px 18px; border-top:1px solid var(--sep); }
+.api-body > .ep-head{ margin-top:14px; }
+
+/* 代码块 */
+.codeblock{ position:relative; background:var(--code-bg); border-radius:8px; padding:14px 16px; margin-top:12px; overflow-x:auto; }
+.codeblock pre{ margin:0; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; line-height:1.7; color:var(--ink-2); }
+.codeblock pre .c{ color:var(--ink-3); }
+.codeblock pre .k{ color:var(--accent); }
+.copy-btn{ position:absolute; top:8px; right:8px; font-size:12px; color:var(--ink-3); background:var(--card); border:1px solid var(--sep); border-radius:6px; padding:3px 10px; cursor:pointer; }
+.copy-btn:hover{ color:var(--accent); border-color:var(--accent); }
+
+/* 注意事项 */
+.note{ display:flex; gap:8px; background:var(--accent-soft); border-radius:8px; padding:10px 14px; font-size:13px; color:var(--ink-2); margin-top:12px; }
+.note b{ color:var(--accent); font-weight:600; }
+
+@media (max-width:640px){
+    .qrow{ flex-direction:column; gap:4px; }
+    .qrow .qlabel{ flex:none; padding-top:0; }
+}
+</style>
+
+<div class="api-page">
+    <div class="api-head">
+        <div>
+            <h1>API 调用说明</h1>
+            <p class="api-sub">通过 HTTP 接口创建订单、查询状态、接收支付回调。所有接口无需登录，签名校验保障安全。</p>
+        </div>
+        <button type="button" id="copyAllDoc" class="doc-copy-btn">复制全部文档（发 AI 用）</button>
+    </div>
+
+    <!-- 快速开始 -->
+    <div class="acard">
+        <div class="quick-title">快速开始 · 接入前配置（3 步完成）</div>
+        <div class="qrow">
+            <span class="qlabel">第 1 步<br>部署好系统</span>
+            <span class="qval">把整套程序部署到你的服务器上，能通过域名或 IP 正常打开后台即可。<b>通讯密钥系统已自动生成</b>，登录后台「系统设置」即可查看和复制，不用自己创建。</span>
+        </div>
+
+        <div class="qrow">
+            <span class="qlabel">第 2 步<br>设置回调地址</span>
+            <div class="qval">
+                <b>谁负责发货，就填谁的地址</b>：<br>
+                ① 本地试跑这套系统 → 填部署地址下的 <span style="font-family:ui-monospace,Menlo,monospace">/example/notify.php</span> 和 <span style="font-family:ui-monospace,Menlo,monospace">/example/return.php</span>（自带的测试演示，例如 <span style="font-family:ui-monospace,Menlo,monospace">http://部署域名/example/notify.php</span>）<br>
+                ② 正式给自己的产品收款 → 填<b>你业务网站</b>的接口地址，由商城自己验签、发货——异步回调是监控端「通知你的网站」，不是监控端通知自己
+            </div>
+        </div>
+        <p class="step-tip">在后台「系统设置」里，把异步地址填到「异步回调地址」栏、同步地址填到「同步跳转地址」栏。</p>
+
+        <div class="qrow">
+            <span class="qlabel">第 3 步<br>测试验证</span>
+            <span class="qval">用 <a href="example/" target="_blank" style="color:var(--accent)">/example/</a> 测试页下一笔小额订单走一遍全流程：下单 → 扫码付款 → 监控推送 → 回调 → 同步跳转，全通了再接自己的业务（用测试代码时记得把三个文件里的 <span style="font-family:ui-monospace,Menlo,monospace">$key = "…"</span> 改成你的通讯密钥）</span>
+        </div>
+
+        <div class="note">
+            <span>ⓘ</span>
+            <span><b>回调地址格式不限</b>：任何路径、任何后端语言都可以（如 <span style="font-family:ui-monospace,Menlo,monospace">/api/epay_notify.php</span>、<span style="font-family:ui-monospace,Menlo,monospace">/pay/notify</span>），只要能收到 GET 参数、验签通过后原样输出 <span style="font-family:ui-monospace,Menlo,monospace">success</span>，且监控服务端能访问到即可。<b>异步回调</b>是服务器对服务器（用于发货），<b>同步跳转</b>是付款完成后浏览器跳转（用于展示结果），两者都填才完整。</span>
+        </div>
+    </div>
+
+    <!-- 创建订单 -->
+    <details open>
+        <summary><span class="caret"></span>创建订单</summary>
+        <div class="api-body">
+            <div class="ep-head">
+                <span class="ep-name">createOrder</span>
+                <span class="ep-path">/createOrder <button class="copy-btn" data-copy="/createOrder" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">创建一笔支付订单，返回收银台地址与二维码内容。商户订单号不可重复。</p>
+
+            <div class="formula-label">签名算法</div>
+            <div class="formula">sign = md5( <b>payId</b> + <b>param</b> + <b>type</b> + <b>price</b> + <b>通讯密钥</b> )</div>
+            <div class="sample">示例：payId=1547129707139 &nbsp;param=xiaoluosi666 &nbsp;type=2 &nbsp;price=0.1<br>sign = md5("1547129707139xiaoluosi66620.1a7cc8678193ee9c70ae3d75fd04ae6a9") = 2b8b5d58c51203162f14939bdbc46a54</div>
+
+            <div class="formula-label">请求参数</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">payId</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>商户订单号，可以是时间戳，不可重复</td></tr>
+                    <tr><td class="pname">type</td><td><span class="tag-type">整数</span></td><td class="pdesc"><span class="tag tag-req">必传</span>支付方式：微信传 1，支付宝传 2</td></tr>
+                    <tr><td class="pname">price</td><td><span class="tag-type">小数</span></td><td class="pdesc"><span class="tag tag-req">必传</span>订单金额</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>按上方公式计算的签名</td></tr>
+                    <tr><td class="pname">param</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>透传参数，原样返回到异步和同步通知</td></tr>
+                    <tr><td class="pname">isHtml</td><td><span class="tag-type">整数</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>传 1 自动跳转到支付页面，否则返回 JSON</td></tr>
+                    <tr><td class="pname">notifyUrl</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>该订单的异步通知地址，不传则用后台设置</td></tr>
+                    <tr><td class="pname">returnUrl</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>该订单的同步跳转地址，不传则用后台设置</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">返回示例</div>
+            <div class="codeblock"><button class="copy-btn" data-copy='{"code":1,"msg":"成功","data":{"payId":"1547129707139","orderId":"201901102220147500","payType":2,"price":0.1,"reallyPrice":0.1,"payUrl":"HTTPS://QR.ALIPAY.COM/FKX03500Z2ZYWA0ELYUB5D","isAuto":1,"state":0,"timeOut":5,"date":1547130014}}'>复制</button><pre>{"code":1,"msg":"成功","data":{
+  "payId":"1547129707139",        // 商户订单号
+  "orderId":"201901102220147500", // 云端订单号
+  "payType":2,                    // 1微信 2支付宝
+  "price":0.1,                    // 订单金额
+  "reallyPrice":0.1,              // 实际需付金额
+  "payUrl":"HTTPS://QR.ALIPAY.COM/FKX03500Z2ZYWA0ELYUB5D",
+  "isAuto":1,                     // 1需手动输金额 0扫码自动
+  "state":0,                      // -1过期 0待支付 1完成 2通知失败
+  "timeOut":5,                    // 有效期（分钟）
+  "date":1547130014               // 创建时间戳（10位）
+}}</pre></div>
+
+            <div class="formula-label">返回参数说明</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">code</td><td><span class="tag-type">整数</span></td><td class="pdesc">1 成功；-1 调用失败</td></tr>
+                    <tr><td class="pname">msg</td><td><span class="tag-type">字符串</span></td><td class="pdesc">调用结果说明</td></tr>
+                    <tr><td class="pname">data</td><td><span class="tag-type">对象</span></td><td class="pdesc">code 为 -1 时为 null，否则字段见上方注释：payId / orderId / payType / price / reallyPrice / payUrl / isAuto / state / timeOut / date</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <!-- 查询订单信息 -->
+    <details>
+        <summary><span class="caret"></span>查询订单信息</summary>
+        <div class="api-body">
+            <div class="ep-head">
+                <span class="ep-name">getOrder</span>
+                <span class="ep-path">/getOrder <button class="copy-btn" data-copy="/getOrder" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">按云端订单号查询完整订单信息。请求签名：<span style="font-family:ui-monospace,Menlo,monospace">sign = md5(orderId + 通讯密钥)</span></p>
+
+            <div class="formula-label">请求参数</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">orderId</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>云端订单号（创建订单返回的）</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>md5(orderId + 通讯密钥)</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">返回说明</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">code</td><td><span class="tag-type">整数</span></td><td class="pdesc">1 成功；-1 失败</td></tr>
+                    <tr><td class="pname">msg</td><td><span class="tag-type">字符串</span></td><td class="pdesc">调用结果说明</td></tr>
+                    <tr><td class="pname">data</td><td><span class="tag-type">对象</span></td><td class="pdesc">字段与创建订单返回一致（payId / orderId / payType / price / reallyPrice / payUrl / isAuto / state / timeOut / date）</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <!-- 查询订单状态 -->
+    <details>
+        <summary><span class="caret"></span>查询订单状态</summary>
+        <div class="api-body">
+            <div class="ep-head">
+                <span class="ep-name">checkOrder</span>
+                <span class="ep-path">/checkOrder <button class="copy-btn" data-copy="/checkOrder" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">轮询订单是否已支付，已支付时直接返回带回调参数的跳转地址。适合自己写轮询逻辑的场景。</p>
+
+            <div class="formula-label">请求参数</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">orderId</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>云端订单号（创建订单返回的）</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">返回示例</div>
+            <div class="codeblock"><button class="copy-btn" data-copy='{"code":1,"msg":"成功","data":"https://bbs.125.la/?payId=1547130880571&param=xiaoluosi666&type=2&price=0.1&reallyPrice=0.1&sign=c79f041bd5bc47d73bc19dc8406c9843"}'>复制</button><pre>{"code":1,"msg":"成功","data":"https://你的同步地址/?payId=…&amp;param=…&amp;type=2&amp;price=0.1&amp;reallyPrice=0.1&amp;sign=…"}</pre></div>
+
+            <div class="formula-label">返回参数说明</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">code</td><td><span class="tag-type">整数</span></td><td class="pdesc">1 已支付；-1 未支付或失败（看 msg）</td></tr>
+                    <tr><td class="pname">msg</td><td><span class="tag-type">字符串</span></td><td class="pdesc">调用结果说明</td></tr>
+                    <tr><td class="pname">data</td><td><span class="tag-type">字符串</span></td><td class="pdesc">code 为 1 时为支付完成后的跳转地址（带回调参数），否则为 null</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <!-- 关闭订单 -->
+    <details>
+        <summary><span class="caret"></span>关闭订单</summary>
+        <div class="api-body">
+            <div class="ep-head">
+                <span class="ep-name">closeOrder</span>
+                <span class="ep-path">/closeOrder <button class="copy-btn" data-copy="/closeOrder" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">关闭一笔未支付的订单，释放它占用的金额坑位（金额浮动模式下同金额订单不能并存）。</p>
+
+            <div class="formula-label">请求参数</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">orderId</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>云端订单号（创建订单返回的）</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>md5(orderId + 通讯密钥)</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">返回示例</div>
+            <div class="codeblock"><pre>{"code":1,"msg":"成功","data":null}</pre></div>
+        </div>
+    </details>
+
+    <!-- 查询服务端状态 -->
+    <details>
+        <summary><span class="caret"></span>查询服务端状态</summary>
+        <div class="api-body">
+            <div class="ep-head">
+                <span class="ep-name">getState</span>
+                <span class="ep-path">/getState <button class="copy-btn" data-copy="/getState" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">获取监控端在线状态，下单前可先调用确认监控在线，避免订单无人推送。</p>
+
+            <div class="formula-label">请求参数</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">t</td><td><span class="tag-type">长整数</span></td><td class="pdesc"><span class="tag tag-req">必传</span>现行时间戳（13位毫秒）</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>md5(现行时间戳 + 通讯密钥)</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">返回示例</div>
+            <div class="codeblock"><pre>{"code":1,"msg":"成功","data":{
+  "lastpay":"1547394640",    // 最后一次监控到支付的时间戳（10位）
+  "lastheart":"1547613873",  // 最后一次心跳时间戳（10位）
+  "state":"1"                // 1在线 0掉线 -1未绑定监控端
+}}</pre></div>
+        </div>
+    </details>
+
+    <!-- 回调参数说明 -->
+    <details>
+        <summary><span class="caret"></span>回调参数说明（异步通知）</summary>
+        <div class="api-body">
+            <p class="ep-desc">系统收到用户收款后，会向你设定的<b>异步通知地址</b>发送 GET 请求，通知订单完成收款。验签通过后输出 <span style="font-family:ui-monospace,Menlo,monospace">success</span> 即表示接收成功，否则系统会重试。</p>
+            <p class="ep-desc">若下单传了 isHtml=1，支付完成后还会携带参数跳转到<b>同步跳转地址</b>；isHtml=0 时只有异步通知。</p>
+
+            <div class="formula-label">回调携带参数</div>
+            <div class="formula">sign = md5( <b>payId</b> + <b>param</b> + <b>type</b> + <b>price</b> + <b>reallyPrice</b> + <b>通讯密钥</b> )</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">payId</td><td><span class="tag-type">字符串</span></td><td class="pdesc">商户订单号</td></tr>
+                    <tr><td class="pname">param</td><td><span class="tag-type">字符串</span></td><td class="pdesc">创建订单时传入的透传参数</td></tr>
+                    <tr><td class="pname">type</td><td><span class="tag-type">整数</span></td><td class="pdesc">支付方式：微信 1，支付宝 2</td></tr>
+                    <tr><td class="pname">price</td><td><span class="tag-type">小数</span></td><td class="pdesc">订单金额</td></tr>
+                    <tr><td class="pname">reallyPrice</td><td><span class="tag-type">小数</span></td><td class="pdesc">实际支付金额</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc">按上方公式计算的校验签名</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">PHP 验签示例</div>
+            <div class="codeblock"><button class="copy-btn" data-copy='<?php
+
+ini_set("error_reporting","E_ALL & ~E_NOTICE");
+
+$key = "你的通讯密钥";
+
+$payId = $_GET["payId"];          // 商户订单号
+$param = $_GET["param"];          // 创建订单时传入的参数
+$type = $_GET["type"];            // 支付方式：微信1 支付宝2
+$price = $_GET["price"];          // 订单金额
+$reallyPrice = $_GET["reallyPrice"]; // 实际支付金额
+$sign = $_GET["sign"];            // 校验签名
+
+// 开始校验签名
+$_sign = md5($payId . $param . $type . $price . $reallyPrice . $key);
+if ($_sign != $sign) {
+    echo "error_sign"; // sign校验不通过
+    exit();
+}
+
+echo "success";
+// 验签通过，继续你的发货/开通业务流程
+?>'>复制</button><pre><span class="c">&lt;?php</span>
+
+ini_set("error_reporting","E_ALL & ~E_NOTICE");
+
+<span class="k">$key</span> = "你的通讯密钥";
+
+$payId       = $_GET['payId'];        <span class="c">// 商户订单号</span>
+$param       = $_GET['param'];        <span class="c">// 创建订单时传入的参数</span>
+$type        = $_GET['type'];         <span class="c">// 支付方式：微信1 支付宝2</span>
+$price       = $_GET['price'];        <span class="c">// 订单金额</span>
+$reallyPrice = $_GET['reallyPrice'];  <span class="c">// 实际支付金额</span>
+$sign        = $_GET['sign'];         <span class="c">// 校验签名</span>
+
+<span class="c">// 开始校验签名</span>
+$_sign = md5($payId . $param . $type . $price . $reallyPrice . $key);
+if ($_sign != $sign) {
+    echo "error_sign"; <span class="c">// sign校验不通过</span>
+    exit();
+}
+
+echo "success";
+<span class="c">// 验签通过，继续你的发货/开通业务流程</span>
+
+<span class="c">?&gt;</span></pre></div>
+        </div>
+    </details>
+
+    <!-- 易支付兼容接口 -->
+    <details>
+        <summary><span class="caret"></span>易支付兼容接口（对接发卡/商城程序用）</summary>
+        <div class="api-body">
+            <p class="ep-desc">本系统内置标准<b>易支付（Epay）协议</b>兼容层：密钥直接用通讯密钥（商户号 pid 随便填），全网支持易支付的发卡、商城程序（独角数卡、CFFK、fakawang、WordPress 易支付插件等）无需改代码即可直接对接本服务端。</p>
+
+            <div class="ep-head">
+                <span class="ep-name">submit.php</span>
+                <span class="ep-path">/submit.php <button class="copy-btn" data-copy="/submit.php" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">页面跳转模式：签名通过后自动跳转到本系统收银台，付款完成后依次异步通知、跳回商户地址。</p>
+
+            <div class="ep-head" style="margin-top:14px;">
+                <span class="ep-name">mapi.php</span>
+                <span class="ep-path">/mapi.php <button class="copy-btn" data-copy="/mapi.php" style="position:static">复制</button></span>
+                <span class="ep-method">GET / POST</span>
+            </div>
+            <p class="ep-desc">接口模式：返回 JSON（含 qrcode 二维码内容、img 二维码图片），由商户程序自己渲染收银台。</p>
+
+            <div class="ep-head" style="margin-top:14px;">
+                <span class="ep-name">api.php</span>
+                <span class="ep-path">/api.php <button class="copy-btn" data-copy="/api.php" style="position:static">复制</button></span>
+                <span class="ep-method">GET</span>
+            </div>
+            <p class="ep-desc">订单查询：<span style="font-family:ui-monospace,Menlo,monospace">/api.php?act=order&amp;out_trade_no=商户订单号&amp;key=通讯密钥</span>，返回 status（1 已支付 / 0 未支付 / -1 已过期）。</p>
+
+            <div class="formula-label">下单参数（submit.php 与 mapi.php 相同）</div>
+            <table class="ptable">
+                <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td class="pname">pid</td><td><span class="tag-type">整数</span></td><td class="pdesc">商户号，随便填（如 1000），系统不做校验</td></tr>
+                    <tr><td class="pname">type</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>支付方式：alipay / wxpay</td></tr>
+                    <tr><td class="pname">out_trade_no</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>商户订单号，不可重复</td></tr>
+                    <tr><td class="pname">notify_url</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>异步通知地址（服务器对服务器，验签通过须输出 success）</td></tr>
+                    <tr><td class="pname">return_url</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>付款完成后浏览器跳转地址</td></tr>
+                    <tr><td class="pname">name</td><td><span class="tag-type">字符串</span></td><td class="pdesc">商品名称，会回传到通知参数里</td></tr>
+                    <tr><td class="pname">money</td><td><span class="tag-type">小数</span></td><td class="pdesc"><span class="tag tag-req">必传</span>订单金额</td></tr>
+                    <tr><td class="pname">param</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>透传参数，原样返回到通知</td></tr>
+                    <tr><td class="pname">sitename</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-opt">可选</span>站点名称，参与签名</td></tr>
+                    <tr><td class="pname">sign</td><td><span class="tag-type">字符串</span></td><td class="pdesc"><span class="tag tag-req">必传</span>签名</td></tr>
+                    <tr><td class="pname">sign_type</td><td><span class="tag-type">字符串</span></td><td class="pdesc">固定 MD5</td></tr>
+                </tbody>
+            </table>
+
+            <div class="formula-label">易支付签名算法（与易支付标准一致）</div>
+            <div class="formula">把除 <b>sign</b>、<b>sign_type</b> 和空值以外的参数按参数名升序排列，拼成 <b>k=v&amp;k=v</b>（不做 urlencode），再拼上通讯密钥后取 md5</div>
+
+            <div class="note">
+                <span>ⓘ</span>
+                <span>付款后系统会以<b>易支付格式</b>（pid、trade_no、out_trade_no、money、name、param、trade_status=TRADE_SUCCESS、type、sign、sign_type）通知商户的 notify_url 和跳转 return_url，商户按易支付标准验签即可。实际支付金额可能因收款浮动与 money 有几分钱差异，扫码金额以收银台/二维码为准。</span>
+            </div>
+        </div>
+    </details>
+</div>
+
+<script>
+(function(){
+    // 通用复制：写剪贴板 + 按钮反馈
+    function writeClipboard(text, done){
+        if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(done, done);
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch(e){}
+            document.body.removeChild(ta);
+            done();
+        }
+    }
+
+    // 复制全部文档：展开所有折叠面板、隐藏复制按钮后取纯文本，再还原界面
+    function copyWholeDoc(btn){
+        var page = document.querySelector('.api-page');
+        if (!page) return;
+        var details = page.querySelectorAll('details');
+        var opens = [], text = '';
+        var smallBtns = page.querySelectorAll('.copy-btn');
+        var self = document.getElementById('copyAllDoc');
+        try {
+            details.forEach(function(d, i){ opens[i] = d.open; d.open = true; });
+            smallBtns.forEach(function(b){ b.style.display = 'none'; });
+            self.style.visibility = 'hidden';
+            text = page.innerText.replace(/\n{3,}/g, '\n\n').trim();
+        } finally {
+            details.forEach(function(d, i){ d.open = opens[i]; });
+            smallBtns.forEach(function(b){ b.style.display = ''; });
+            self.style.visibility = '';
+        }
+        var doc = '下面是一套「个人免签支付监控系统」的完整 API 接入文档（含接入教程和接口说明），请作为对接开发的参考：\n\n' + text;
+        writeClipboard(doc, function(){
+            var o = btn.innerText;
+            btn.innerText = '已复制';
+            btn.classList.add('is-done');
+            setTimeout(function(){ btn.innerText = o; btn.classList.remove('is-done'); }, 1500);
+        });
+    }
+
+    // 复制按钮（片段加载安全：事件绑定在按钮自身）
+    document.addEventListener('click', function(ev){
+        var btn = ev.target.closest('.copy-btn');
+        if (btn){
+            var text = btn.getAttribute('data-copy') || '';
+            if (btn.parentElement.classList.contains('codeblock')){
+                text = btn.parentElement.querySelector('pre').innerText;
+            }
+            writeClipboard(text, function(){
+                var o = btn.innerText; btn.innerText = '已复制'; setTimeout(function(){ btn.innerText = o; }, 1200);
+            });
+            return;
+        }
+        var docBtn = ev.target.closest('#copyAllDoc');
+        if (docBtn) copyWholeDoc(docBtn);
+    });
+})();
+</script>

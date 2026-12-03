@@ -1,0 +1,268 @@
+<style>
+.ch-page{padding:18px;max-width:1080px;margin:0 auto;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.ch-grid{grid-template-columns:1fr}}
+.ch-card{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(30,40,80,.07);overflow:hidden}
+.ch-card-head{padding:14px 20px;font-size:15px;font-weight:600;color:#1d1d1f;background:linear-gradient(135deg,#5e6cff,#7a5cff);color:#fff;display:flex;align-items:center;gap:8px}
+.ch-card-head.right{background:#fff;color:#1d1d1f;border-bottom:1px solid #f0f0f2;justify-content:center}
+.ch-card-body{padding:18px 20px}
+.ch-field{display:flex;align-items:center;margin-bottom:16px;min-height:34px}
+.ch-field:last-child{margin-bottom:0}
+.ch-label{width:150px;flex-shrink:0;font-size:13px;color:#555}
+.ch-ctrl{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ch-input{flex:1;min-width:120px;height:36px;border:1px solid #e2e4ea;border-radius:10px;padding:0 12px;font-size:13px;color:#333;outline:none;transition:.2s}
+.ch-input:focus{border-color:#5e6cff;box-shadow:0 0 0 3px rgba(94,108,255,.12)}
+.ch-select{height:36px;border:1px solid #e2e4ea;border-radius:10px;padding:0 10px;font-size:13px;background:#fff;outline:none;color:#333;width:100%;max-width:100%;display:block !important;-webkit-appearance:auto;appearance:auto}
+/* 开关 */
+.ch-switch{position:relative;width:44px;height:26px;display:inline-block}
+.ch-switch input{display:none}
+.ch-slider{position:absolute;inset:0;background:#d6d8e0;border-radius:13px;cursor:pointer;transition:.25s}
+.ch-slider:before{content:"";position:absolute;width:22px;height:22px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.25s}
+.ch-switch input:checked + .ch-slider{background:#34c759}
+.ch-switch input:checked + .ch-slider:before{transform:translateX(18px)}
+/* 单选组 */
+.ch-radio{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#555;cursor:pointer;margin-right:14px}
+.ch-radio input{display:none}
+.ch-radio .rdot{width:16px;height:16px;border-radius:50%;border:1.5px solid #c8cad3;position:relative;transition:.2s}
+.ch-radio input:checked + .rdot{border-color:#5e6cff}
+.ch-radio input:checked + .rdot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#5e6cff}
+/* 保存按钮 */
+.ch-save{width:100%;height:42px;border:none;border-radius:12px;background:linear-gradient(135deg,#5e6cff,#7a5cff);color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(94,108,255,.35);transition:.2s;margin-top:6px}
+.ch-save:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(94,108,255,.45)}
+.ch-save:active{transform:none}
+.ch-hint{font-size:11px;color:#a0a4b1;margin-left:8px}
+/* 模板卡片 */
+.tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:18px 20px}
+.tpl-item{border:1.5px solid #ececf1;border-radius:14px;overflow:hidden;transition:.2s;background:#fff}
+.tpl-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,40,80,.10)}
+.tpl-item.active{border-color:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.14)}
+.tpl-thumb{height:170px;display:flex;align-items:center;justify-content:center;padding:10px}
+.tpl-name{font-size:13px;color:#333;text-align:center;padding:8px 0 4px;font-weight:600}
+.tpl-btn{margin:8px 12px 14px;height:32px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;width:calc(100% - 24px);transition:.2s}
+.tpl-btn.switch{background:linear-gradient(135deg,#5e6cff,#7a5cff);color:#fff}
+.tpl-btn.switch:hover{opacity:.9}
+.tpl-btn.current{background:#d9f3e3;color:#2e9e5b;cursor:default}
+/* 缩略图 mockup */
+.mk{width:110px;height:150px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.12);overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.mk .mk-head{height:22px;flex-shrink:0}
+.mk .mk-body{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px}
+.mk .mk-amt{width:44px;height:7px;border-radius:4px}
+.mk .mk-qr{width:52px;height:52px;border-radius:6px;background:
+  repeating-conic-gradient(#333 0 25%, #fff 0 50%) 0 0/10px 10px;margin-top:2px}
+.mk .mk-btn{width:52px;height:10px;border-radius:5px}
+.mk-classic{background:#f2f3f7}
+.mk-classic .mk-head{background:#dfe2ea}
+.mk-classic .mk-amt{background:#3a3d45}
+.mk-classic .mk-btn{background:#1677ff}
+.mk-modern{background:linear-gradient(180deg,#eef1f8,#f6f7fb)}
+.mk-modern .mk-head{background:transparent}
+.mk-modern .mk-amt{background:#1d1d1f}
+.mk-modern .mk-btn{background:linear-gradient(135deg,#34c759,#28a745)}
+.mk-official{background:#ededed}
+.mk-official .mk-head{background:linear-gradient(135deg,#07c160,#1677ff)}
+.mk-official .mk-amt{background:#fff;border:1px solid #eee}
+.mk-official .mk-qr{margin-top:2px}
+.mk-uxpay{background:radial-gradient(120px 60px at 50% 0,#2a3355,#12141c)}
+.mk-uxpay .mk-amt{background:#fff}
+.mk-uxpay .mk-btn{background:linear-gradient(135deg,#6a7dff,#8a63ff)}
+</style>
+
+<div class="ch-page">
+  <div class="ch-grid">
+
+    <!-- 左：支付界面设置 -->
+    <div class="ch-card">
+      <div class="ch-card-head"><span>⚙️</span> 支付界面设置</div>
+      <div class="ch-card-body">
+        <div class="ch-field">
+          <div class="ch-label">语音提醒</div>
+          <div class="ch-ctrl">
+            <label class="ch-switch"><input type="checkbox" id="voice"><span class="ch-slider"></span></label>
+            <span class="ch-hint">支付成功时收银台语音播报</span>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">付款弹窗</div>
+          <div class="ch-ctrl">
+            <label class="ch-switch"><input type="checkbox" id="popup"><span class="ch-slider"></span></label>
+            <span class="ch-hint">支付成功后弹出确认弹层再跳转</span>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">跳转按钮/自动跳转</div>
+          <div class="ch-ctrl">
+            <label class="ch-radio"><input type="radio" name="autojump" value="0"><span class="rdot"></span>关闭</label>
+            <label class="ch-radio"><input type="radio" name="autojump" value="1"><span class="rdot"></span>开启</label>
+            <span class="ch-hint">收银台显示"打开微信/支付宝付款"按钮并自动跳转</span>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">隐藏商品名称</div>
+          <div class="ch-ctrl">
+            <label class="ch-radio"><input type="radio" name="hideGoods" value="0"><span class="rdot"></span>关闭</label>
+            <label class="ch-radio"><input type="radio" name="hideGoods" value="1"><span class="rdot"></span>开启</label>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">回调去除商品名称</div>
+          <div class="ch-ctrl">
+            <label class="ch-radio"><input type="radio" name="notifyRmGoods" value="0"><span class="rdot"></span>关闭</label>
+            <label class="ch-radio"><input type="radio" name="notifyRmGoods" value="1"><span class="rdot"></span>开启</label>
+            <span class="ch-hint">回调通知参数中不含商品信息</span>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">超时跳转方式</div>
+          <div class="ch-ctrl">
+            <label class="ch-radio"><input type="radio" name="timeoutJump" value="src"><span class="rdot"></span>源站</label>
+            <label class="ch-radio"><input type="radio" name="timeoutJump" value="custom"><span class="rdot"></span>自定义</label>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">超时跳转地址</div>
+          <div class="ch-ctrl"><input type="text" class="ch-input" id="timeoutUrl" placeholder="/"></div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">支付宝收银模式</div>
+          <div class="ch-ctrl">
+            <select class="ch-select" id="zfbCashMode"></select>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">支付宝跳转模式</div>
+          <div class="ch-ctrl">
+            <select class="ch-select" id="zfbJumpMode"></select>
+          </div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">收银提示</div>
+          <div class="ch-ctrl"><input type="text" class="ch-input" id="cashTip" placeholder="请输入收银台的提示信息"></div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">收款浮动金额</div>
+          <div class="ch-ctrl"><input type="text" class="ch-input" id="floatAmount" placeholder="0.01,0.02,0.03,0.04,0.05"></div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">订单超时时间</div>
+          <div class="ch-ctrl"><input type="number" class="ch-input" id="orderTimeout" placeholder="180"><span class="ch-hint">分钟</span></div>
+        </div>
+        <div class="ch-field">
+          <div class="ch-label">自定义商品名称</div>
+          <div class="ch-ctrl"><input type="text" class="ch-input" id="customGoods" placeholder="默认则使用原商品名称"></div>
+        </div>
+        <button class="ch-save" onclick="chSave()">保 存 配 置</button>
+      </div>
+    </div>
+
+    <!-- 右：支付界面模板设置 -->
+    <div class="ch-card">
+      <div class="ch-card-head right"><span>⇋</span> 支付界面模板设置</div>
+      <div class="tpl-grid" id="tplGrid">
+        <div class="tpl-item" data-tpl="classic">
+          <div class="tpl-thumb"><div class="mk mk-classic"><div class="mk-head"></div><div class="mk-body"><div class="mk-amt"></div><div class="mk-qr"></div><div class="mk-btn"></div></div></div></div>
+          <div class="tpl-name">经典</div>
+          <button class="tpl-btn switch" onclick="setTpl(this,'classic')">切换</button>
+        </div>
+        <div class="tpl-item" data-tpl="modern">
+          <div class="tpl-thumb"><div class="mk mk-modern"><div class="mk-head"></div><div class="mk-body"><div class="mk-amt"></div><div class="mk-qr"></div><div class="mk-btn"></div></div></div></div>
+          <div class="tpl-name">新版</div>
+          <button class="tpl-btn switch" onclick="setTpl(this,'modern')">切换</button>
+        </div>
+        <div class="tpl-item" data-tpl="official">
+          <div class="tpl-thumb"><div class="mk mk-official"><div class="mk-head"></div><div class="mk-body"><div class="mk-amt"></div><div class="mk-qr"></div><div class="mk-btn"></div></div></div></div>
+          <div class="tpl-name">仿官方</div>
+          <button class="tpl-btn switch" onclick="setTpl(this,'official')">切换</button>
+        </div>
+        <div class="tpl-item" data-tpl="uxpay">
+          <div class="tpl-thumb"><div class="mk mk-uxpay"><div class="mk-head"></div><div class="mk-body"><div class="mk-amt"></div><div class="mk-qr"></div><div class="mk-btn"></div></div></div></div>
+          <div class="tpl-name">UXPAY</div>
+          <button class="tpl-btn switch" onclick="setTpl(this,'uxpay')">切换</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function getRadio(name){
+    var v = $("input[name='"+name+"']:checked").val();
+    return v === undefined ? "0" : v;
+}
+function setRadio(name, val){
+    $("input[name='"+name+"'][value='"+val+"']").prop("checked", true);
+}
+function chInitSelects(){
+    var opts = {
+        zfbCashMode: [["mode1","模式①:转账模式(风险控制低)"],["mode2","模式②:扫码模式(标准收银台)"]],
+        zfbJumpMode: [["mode1","模式①:带备注跳转模式"],["mode2","模式②:纯扫码模式"]]
+    };
+    $.each(opts, function(id, list){
+        var s = $("#" + id).empty();
+        $.each(list, function(i, o){
+            $("<option>").val(o[0]).text(o[1]).appendTo(s);
+        });
+    });
+}
+function loadChannel(){
+    chInitSelects();
+    $.post("admin/index/getChannelSettings", function(data){
+        if(data.code != 1){ layer.msg(data.msg); return; }
+        var d = data.data;
+        $("#voice").prop("checked", d.voice == "1");
+        $("#popup").prop("checked", d.popup == "1");
+        setRadio("autojump", d.autojump);
+        setRadio("hideGoods", d.hide_goods);
+        setRadio("notifyRmGoods", d.notify_rm_goods);
+        setRadio("timeoutJump", d.timeout_jump);
+        $("#timeoutUrl").val(d.timeout_url);
+        $("#zfbCashMode").val(d.zfb_cash_mode);
+        $("#zfbJumpMode").val(d.zfb_jump_mode);
+        $("#cashTip").val(d.cash_tip);
+        $("#floatAmount").val(d.float_amount);
+        $("#orderTimeout").val(d.orderTimeout);
+        $("#customGoods").val(d.custom_goods);
+        markTpl(d.template);
+    }, "json");
+}
+function chSave(){
+    $.post("admin/index/saveChannelSettings", {
+        voice:        $("#voice").is(":checked") ? "1" : "0",
+        popup:        $("#popup").is(":checked") ? "1" : "0",
+        autojump:     getRadio("autojump"),
+        hide_goods:   getRadio("hideGoods"),
+        notify_rm_goods: getRadio("notifyRmGoods"),
+        timeout_jump: getRadio("timeoutJump"),
+        timeout_url:  $("#timeoutUrl").val(),
+        zfb_cash_mode: $("#zfbCashMode").val(),
+        zfb_jump_mode: $("#zfbJumpMode").val(),
+        cash_tip:     $("#cashTip").val(),
+        float_amount: $("#floatAmount").val(),
+        orderTimeout: $("#orderTimeout").val(),
+        custom_goods: $("#customGoods").val()
+    }, function(data){
+        layer.msg(data.code == 1 ? "保存成功" : data.msg, {icon: data.code == 1 ? 1 : 2});
+    }, "json");
+}
+function setTpl(btn, tpl){
+    $.post("admin/index/setPayTemplate", "tpl=" + tpl, function(data){
+        if(data.code == 1){ markTpl(tpl); layer.msg("已切换到「" + tplName(tpl) + "」模板", {icon: 1}); }
+        else { layer.msg(data.msg); }
+    }, "json");
+}
+function tplName(t){
+    var names = {classic:"经典", modern:"新版", official:"仿官方", uxp:"UXPAY"};
+    names.uxpay = "UXPAY";
+    return names[t] || t;
+}
+function markTpl(t){
+    $("#tplGrid .tpl-item").each(function(){
+        var is = $(this).data("tpl") == t;
+        $(this).toggleClass("active", is);
+        var btn = $(this).find(".tpl-btn");
+        if(is){ btn.removeClass("switch").addClass("current").text("已选择"); }
+        else { btn.removeClass("current").addClass("switch").text("切换"); }
+    });
+}
+loadChannel();
+</script>

@@ -1,0 +1,42 @@
+<!-- UXPAY 模板（深色高级感） -->
+<style>
+.t-uxpay{background:radial-gradient(1200px 600px at 50% -100px,#1f2740 0%,#12141c 60%,#0d0f15 100%);min-height:100vh;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:36px 16px 40px;color:#e8eaf2}
+.t-uxpay .tu-wrap{max-width:380px;margin:0 auto}
+.t-uxpay .tu-brand{text-align:center;font-size:15px;letter-spacing:4px;color:#8fa2ff;margin-bottom:22px;font-weight:600}
+.t-uxpay .tu-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:26px 22px;text-align:center;backdrop-filter:blur(12px);animation:tuIn .4s ease}
+@keyframes tuIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.t-uxpay .tu-money{font-size:42px;font-weight:700;color:#fff}
+.t-uxpay .tu-money:before{content:"￥";font-size:22px;color:#8fa2ff;margin-right:2px}
+.t-uxpay .tu-goods{margin-top:6px;font-size:13px;color:#8b90a3}
+.t-uxpay .tu-qrwrap{margin:20px auto 0;width:216px;height:216px;border-radius:18px;background:#fff;padding:8px;box-shadow:0 0 40px rgba(96,120,255,.35)}
+.t-uxpay .tu-qrwrap img{width:200px;height:200px;display:block}
+.t-uxpay .tu-timer{display:inline-flex;gap:4px;margin-top:18px;background:rgba(255,255,255,.08);border-radius:20px;padding:6px 16px;font-size:13px;color:#c6cbdd;font-variant-numeric:tabular-nums}
+.t-uxpay .tu-timer b{font-weight:600;color:#fff}
+.t-uxpay .tu-warn{margin-top:12px;font-size:13px;color:#ff7a7a;line-height:1.6}
+.t-uxpay .tu-tip{margin-top:12px;font-size:12px;color:#7c8196}
+.t-uxpay .tu-notice{background:rgba(255,214,102,.08);border:1px solid rgba(255,214,102,.25);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:12px;color:#ffd866;text-align:left}
+.t-uxpay .tu-jump{margin-top:16px}
+.t-uxpay .tu-jump a{display:block;padding:12px;border-radius:14px;color:#fff;font-size:15px;font-weight:600;text-decoration:none;background:linear-gradient(135deg,#6a7dff,#8a63ff);box-shadow:0 8px 20px rgba(106,125,255,.4)}
+.t-uxpay .tu-jump a.wx{background:linear-gradient(135deg,#07c160,#0bbf5d);box-shadow:0 8px 20px rgba(7,193,96,.35)}
+.t-uxpay .tu-expired{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:48px 20px;text-align:center;color:#ff7a7a;font-size:16px;font-weight:600}
+</style>
+<div class="t-uxpay">
+  <div id="tplBody">
+    <div class="tu-wrap">
+      <div class="tu-brand">UXPAY</div>
+      <div class="tu-card">
+        <div class="tu-money">{{ reallyPrice }}</div>
+        <div class="tu-goods" v-if="cfg.customGoods">{{cfg.customGoods}}</div>
+        <div class="tu-qrwrap"><img :src="qrUrl" alt="二维码加载中"></div>
+        <div class="tu-timer"><b id="tplHour"></b><b id="tplMinute"></b><b id="tplSecond"></b>内有效</div>
+        <div class="tu-warn" v-if="price != reallyPrice">请务必付款 {{reallyPrice}} 元，备注无需填写</div>
+        <div class="tu-notice" v-if="cfg.cashTip">{{cfg.cashTip}}</div>
+        <div class="tu-tip">{{ payType1 }} · {{ isAuto==0 ? '扫码完成支付' : '扫码后输入金额支付' }}</div>
+        <div class="tu-jump" v-if="cfg.autojump==1">
+          <a :class="payType==1?'wx':''" href="javascript:void(0)" onclick="jumpPay()">打开{{payType1}}付款</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tplExpired" class="tu-expired" style="display:none">订单已过期，请重新发起支付</div>
+</div>

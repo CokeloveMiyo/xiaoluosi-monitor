@@ -1,0 +1,48 @@
+<!-- 仿官方模板（模拟微信/支付宝官方收银台） -->
+<style>
+.t-official{background:#ededed;min-height:100vh;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.t-official .to-head{padding:18px 16px 22px;text-align:center;color:#fff}
+.t-official .to-head.wx{background:linear-gradient(135deg,#07c160,#06ad56)}
+.t-official .to-head.zfb{background:linear-gradient(135deg,#1677ff,#0a6cf1)}
+.t-official .to-head .to-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600}
+.t-official .to-head .to-logo{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.t-official .to-head .to-amt{margin-top:14px;font-size:38px;font-weight:700}
+.t-official .to-head .to-amt:before{content:"¥";font-size:22px;margin-right:2px}
+.t-official .to-body{max-width:400px;margin:-14px auto 0;background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.t-official .to-qr img{width:200px;height:200px}
+.t-official .to-steps{margin-top:14px;color:#666;font-size:13px;line-height:1.9;text-align:left;display:inline-block}
+.t-official .to-steps .no{display:inline-block;width:18px;height:18px;border-radius:50%;background:#f2f2f2;color:#999;font-size:12px;text-align:center;line-height:18px;margin-right:6px}
+.t-official .to-timer{margin-top:12px;color:#ff4d4f;font-size:13px}
+.t-official .to-goods{margin-top:6px;color:#999;font-size:12px}
+.t-official .to-notice{background:#fff7e8;border-radius:8px;padding:8px 12px;margin-top:12px;color:#ad6800;font-size:12px;text-align:left}
+.t-official .to-jump{margin-top:14px}
+.t-official .to-jump a{display:block;padding:11px;border-radius:10px;background:#fff;color:#1677ff;border:1px solid #1677ff;font-size:14px;text-decoration:none;font-weight:600}
+.t-official .to-jump a.wx{color:#07c160;border-color:#07c160}
+.t-official .to-foot{max-width:400px;margin:16px auto;text-align:center;color:#b0b0b0;font-size:12px}
+.t-official .to-expired{max-width:400px;margin:40px auto;background:#fff;border-radius:12px;padding:44px 20px;text-align:center;color:#ff4d4f;font-size:16px}
+</style>
+<div class="t-official">
+  <div id="tplBody">
+    <div class="to-head" :class="payType==1?'wx':'zfb'">
+      <div class="to-brand"><span class="to-logo">{{payType==1?'微':'支'}}</span>{{payType1}}收银台</div>
+      <div class="to-amt">{{ reallyPrice }}</div>
+    </div>
+    <div class="to-body">
+      <div class="to-qr"><img :src="qrUrl" alt="二维码加载中"></div>
+      <div class="to-goods" v-if="cfg.customGoods">{{cfg.customGoods}}</div>
+      <div class="to-timer">支付剩余时间 <span id="tplHour"></span><span id="tplMinute"></span><span id="tplSecond"></span></div>
+      <div class="to-steps">
+        <div><span class="no">1</span>打开{{payType1}}，扫一扫</div>
+        <div><span class="no">2</span>{{ isAuto==0 ? '确认金额无误后完成付款' : '输入金额 ' + reallyPrice + ' 元后付款' }}</div>
+        <div><span class="no">3</span>付款成功后自动跳转</div>
+      </div>
+      <div class="to-notice" v-if="cfg.cashTip">{{cfg.cashTip}}</div>
+      <div style="color:#ff4d4f;font-size:13px;margin-top:8px" v-if="price != reallyPrice">为了您正常支付 请务必付款 {{reallyPrice}} 元<br>备注说明无需填写</div>
+      <div class="to-jump" v-if="cfg.autojump==1">
+        <a :class="payType==1?'wx':''" href="javascript:void(0)" onclick="jumpPay()">打开{{payType1}}付款</a>
+      </div>
+    </div>
+    <div class="to-foot">如有疑问，请联系商家</div>
+  </div>
+  <div id="tplExpired" class="to-expired" style="display:none">订单已过期，请重新发起支付</div>
+</div>

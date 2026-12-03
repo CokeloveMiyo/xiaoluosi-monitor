@@ -1,0 +1,50 @@
+<!-- 经典模板 -->
+<style>
+.t-classic{background:#f2f3f7;min-height:100vh;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:40px}
+.t-classic .tc-card{max-width:420px;margin:24px auto;background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden}
+.t-classic .tc-title{padding:16px;text-align:center;border-bottom:1px solid #f0f0f0}
+.t-classic .tc-icon{height:44px;width:auto;max-width:200px;border-radius:10px;margin:0 auto;display:block}
+.t-classic .tc-body{padding:20px 24px;text-align:center}
+.t-classic .tc-money{font-size:34px;color:#333;font-weight:600}
+.t-classic .tc-money:before{content:"￥";font-size:20px}
+.t-classic .tc-goods{font-size:13px;color:#888;margin-top:6px}
+.t-classic .tc-qr{padding:12px 0}
+.t-classic .tc-qr img{width:210px;height:210px;display:block;margin:0 auto;border:1px solid #eee;border-radius:6px}
+.t-classic .tc-warn{color:#e64340;font-size:14px;margin-top:8px;line-height:1.6}
+.t-classic .tc-timer{margin-top:12px;color:#666;font-size:14px}
+.t-classic .tc-timer b{color:#e64340;font-weight:600}
+.t-classic .tc-tip{border-top:1px dashed #e5e5e5;margin-top:16px;padding:14px 0 0;color:#999;font-size:13px;line-height:1.8}
+.t-classic .tc-tip p{margin:0}
+.t-classic .tc-jump{margin-top:14px}
+.t-classic .tc-jump a{display:inline-block;padding:10px 28px;border-radius:22px;color:#fff;font-size:14px;text-decoration:none;background:#1677ff}
+.t-classic .tc-jump a.wx{background:#07c160}
+.t-classic .tc-foot{max-width:420px;margin:14px auto;color:#aaa;font-size:12px;text-align:center;line-height:1.8}
+.t-classic .tc-expired{text-align:center;padding:60px 20px;color:#e64340;font-size:16px}
+.t-classic .tc-notice{background:#fffbe6;border:1px solid #ffe58f;border-radius:6px;padding:8px 12px;margin-bottom:12px;color:#ad6800;font-size:12px;text-align:left}
+</style>
+<div class="t-classic">
+  <div id="tplBody">
+    <div class="tc-card">
+      <div class="tc-title">
+        <img class="tc-icon" :src="payType==1?'../payPage/weixin.jpg':'../payPage/alipay.jpg'" :alt="payType1">
+      </div>
+      <div class="tc-body">
+        <div class="tc-notice" v-if="cfg.cashTip">{{cfg.cashTip}}</div>
+        <div class="tc-money">{{ reallyPrice }}</div>
+        <div class="tc-goods" v-if="cfg.customGoods">{{cfg.customGoods}}</div>
+        <div class="tc-qr"><img :src="qrUrl" alt="二维码加载中"></div>
+        <div class="tc-warn" v-if="price != reallyPrice">为了您正常支付，请务必付款 {{reallyPrice}} 元<br>备注说明无需填写</div>
+        <div class="tc-timer">订单剩余 <b id="tplHour"></b><b id="tplMinute"></b><b id="tplSecond"></b></div>
+        <div class="tc-tip">
+          <p>请使用{{payType1}}扫一扫</p>
+          <p>{{ isAuto==0 ? '扫描二维码完成支付' : '扫码后输入金额支付' }}</p>
+        </div>
+        <div class="tc-jump" v-if="cfg.autojump==1">
+          <a :class="payType==1?'wx':''" href="javascript:void(0)" onclick="jumpPay()">打开{{payType1}}付款</a>
+        </div>
+      </div>
+    </div>
+    <div class="tc-foot">手机用户可保存上方二维码到手机中<br>在{{payType1}}扫一扫中选择"相册"即可</div>
+  </div>
+  <div id="tplExpired" class="tc-expired" style="display:none">订单已过期，请返回重新发起支付</div>
+</div>

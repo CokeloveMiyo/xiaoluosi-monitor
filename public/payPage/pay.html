@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta name="format-detection" content="telephone=no,email=no"/>
+    <meta http-equiv="Cache-control" content="no-cache">
+    <title>收银台</title>
+    <script src="https://lib.baomitu.com/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://lib.baomitu.com/vue/2.5.21/vue.min.js"></script>
+    <style>
+        html,body{margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+        /* 支付成功弹层（付款弹窗开启时显示） */
+        #paySuccessMask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999}
+        #paySuccessCard{background:#fff;border-radius:18px;padding:28px 42px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:popIn .3s ease}
+        #paySuccessCard .ok{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#34c759;color:#fff;font-size:28px;line-height:52px}
+        #paySuccessCard .txt{font-size:17px;color:#1d1d1f;font-weight:600}
+        #paySuccessCard .sub{font-size:12px;color:#999;margin-top:6px}
+        @keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+        #tplBox{min-height:100vh}
+    </style>
+</head>
+<body>
+<div id="tplBox">加载中...</div>
+<div id="paySuccessMask"><div id="paySuccessCard"><div class="ok">✓</div><div class="txt">支付成功</div><div class="sub">正在为您跳转...</div></div></div>
+
+<script>
+function getQueryString(name) {
+    var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+    var r = window.location.search.substr(1).match(reg);
+    if (r != null) return decodeURI(r[2]);
+    return null;
+}
+
+var CFG = null;   // 通道配置
+var ORDER = null; // 订单信息
+
+function fmtTime(now) {
+    now = new Date(now * 1000);
+    function p(n) { return n > 9 ? n : "0" + n; }
+    return now.getFullYear() + "-" + p(now.getMonth() + 1) + "-" + p(now.getDate())
+        + " " + p(now.getHours()) + ":" + p(now.getMinutes()) + ":" + p(now.getSeconds());
+}
+
+$.post("../payPageConfig", {}, function (c) {
+    if (c.code == 1) { CFG = c.data; }
+    loadTpl(CFG && CFG.template ? CFG.template : "classic");
+}, "json").fail(function () { loadTpl("classic"); });
+
+function loadTpl(tpl) {
+    $.get("templates/" + tpl + ".html?t=" + Date.now(), function (html) {
+        $("#tplBox").html(html);
+        // 将模板自带样式移入 head，避免被 Vue 重建 DOM 时丢弃
+        $("#tplBox style").each(function () { $(this).appendTo("head"); });
+        bindOrder();
+    }, "text").fail(function () {
+        if (tpl !== "classic") { loadTpl("classic"); return; }
+        $("#tplBox").html('<div style="padding:40px;text-align:center;color:#999">模板加载失败，请检查服务器文件</div>');
+    });
+}
+
+function bindOrder() {
+    $.post("../getOrder", "orderId=" + getQueryString("orderId"), function (data) {
+        if (data.code == 1) {
+            ORDER = data.data;
+            ORDER.payType1 = ORDER.payType == 1 ? "微信" : "支付宝";
+            ORDER.timeStr  = fmtTime(ORDER.date);
+            ORDER.cfg = CFG || {};
+            if (!ORDER.cfg.cashTip) ORDER.cfg.cashTip = "";
+            if (!ORDER.cfg.customGoods) ORDER.cfg.customGoods = "订单支付";
+            // 隐藏商品名称时用中性标题
+            if (ORDER.cfg.hideGoods == "1") ORDER.cfg.customGoods = "";
+            ORDER.qrUrl = "../enQrcode?url=" + ORDER.payUrl;
+            startTimer();
+            new Vue({ el: "#tplBox", data: ORDER, delimiters: ["{{", "}}"] });
+            check();
+        } else {
+            $("#tplBox").html('<div style="padding:40px;text-align:center;color:#999">' + data.msg + '</div>');
+        }
+    }, "json");
+}
+
+// 倒计时 + 超时处理
+var timerInt = null;
+function startTimer() {
+    var left = ORDER.timeOut * 60 - (Date.now() - ORDER.date * 1000) / 1000;
+    if (ORDER.state == -1) left = 0;
+    var endTime = Date.now() + left * 1000;
+    function tick() {
+        var diff = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
+        var h = Math.floor(diff / 3600), m = Math.floor(diff / 60) % 60, s = diff % 60;
+        function p(n) { return n > 9 ? n : "0" + n; }
+        var $h = $("#tplHour"), $m = $("#tplMinute"), $s = $("#tplSecond");
+        if ($h.length) $h.text(h > 0 ? p(h) + "时" : "");
+        if ($m.length) $m.text(p(m) + "分");
+        if ($s.length) $s.text(p(s) + "秒");
+        if (diff <= 0) { clearInterval(timerInt); onTimeout(); }
+    }
+    tick();
+    timerInt = setInterval(tick, 1000);
+}
+function onTimeout() {
+    if (CFG && CFG.timeoutJump == "custom" && CFG.timeoutUrl && CFG.timeoutUrl != "/") {
+        window.location.href = CFG.timeoutUrl;
+        return;
+    }
+    $("#tplBody").hide();
+    $("#tplExpired").show();
+}
+
+// 支付状态轮询
+function check() {
+    $.post("../checkOrder", "orderId=" + getQueryString("orderId"), function (data) {
+        if (data.code == 1) {
+            onPaySuccess(data.data);
+        } else {
+            setTimeout(check, 800);
+        }
+    }, "json");
+}
+function onPaySuccess(returnUrl) {
+    clearInterval(timerInt);
+    if (CFG && CFG.voice == "1" && window.speechSynthesis) {
+        try { var u = new SpeechSynthesisUtterance("收款成功"); u.lang = "zh-CN"; speechSynthesis.speak(u); } catch (e) {}
+    }
+    if (CFG && CFG.popup == "1") {
+        $("#paySuccessMask").css("display", "flex");
+        setTimeout(function () { goReturn(returnUrl); }, 1600);
+    } else {
+        goReturn(returnUrl);
+    }
+}
+function goReturn(returnUrl) {
+    if (CFG && CFG.autojump == "1" && returnUrl) {
+        window.location.href = returnUrl;
+    }
+}
+// 模板内跳转按钮
+function jumpPay() {
+    if (ORDER && ORDER.payUrl) window.open(ORDER.payUrl, "_blank");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>小罗斯监控 · 管理后台</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" href="layui/css/layui.css" media="all">
+    <link rel="stylesheet" href="css/global.css" media="all">
+    <link rel="stylesheet" href="css/ios-theme.css" media="all">
+    <style>ins.adsbygoogle{display:none!important}</style>
+</head>
+<body>
+<div class="layui-layout layui-layout-admin">
+    <div class="layui-header header header-demo">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="brand">
+            <div class="brand-logo"><i class="layui-icon">&#xe612;</i></div>
+            <div class="brand-name">小罗斯监控<small>个人收款管理平台</small></div>
+        </div>
+
+        <ul class="layui-nav layui-layout-right">
+            <li class="layui-nav-item">
+                <a href="javascript:;">
+                    <span class="avatar">管</span>管理员
+                </a>
+                <dl class="layui-nav-child">
+                    <dd><a href="index.html">退出登录</a></dd>
+                </dl>
+            </li>
+        </ul>
+    </div>
+
+    <div class="side-mask" id="sideMask"></div>
+
+    <div class="layui-side">
+        <div class="layui-side-scroll">
+            <ul class="layui-nav layui-nav-tree site-demo-nav" id="v_menu"></ul>
+        </div>
+    </div>
+
+    <div class="layui-body layui-tab-content site-demo site-demo-body">
+        <div class="layui-tab-item layui-show">
+            <div class="layui-main">
+                <div id="LAY_preview"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="site-tree-mobile layui-hide" style="opacity:.6"><i class="layui-icon">&#xe602;</i></div>
+    <div class="site-mobile-shade"></div>
+
+    <script src="layui/layui.js" charset="utf-8"></script>
+    <script>
+        window.global = {
+            pageType: 'demo',
+            preview: function(){
+                var preview = document.getElementById('LAY_preview');
+                return preview ? preview.innerHTML : '';
+            }()
+        };
+        layui.config({ base: 'js/', version: '1.0' }).use('global');
+    </script>
+</div>
+
+<script src="https://lib.baomitu.com/jquery/3.3.1/jquery.min.js"></script>
+<script src="js/llqrcode.js" type="text/javascript" charset="utf-8"></script>
+<script>
+    // 本地文件转对象URL（收款码识别用），原项目缺失导致上传无反应
+    function getObjectURL(file) {
+        var url = null;
+        if (window.createObjectURL) url = window.createObjectURL(file);
+        else if (window.URL && window.URL.createObjectURL) url = window.URL.createObjectURL(file);
+        else if (window.webkitURL && window.webkitURL.createObjectURL) url = window.webkitURL.createObjectURL(file);
+        return url;
+    }
+</script>
+<script>
+    // 菜单名 -> 内联 SVG 图标（不依赖 layui 字体，避免缺字形显示空块）+ 配色
+    function svgIcon(paths){
+        return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">'+paths+'</svg>';
+    }
+    function menuIcon(name){
+        var map = {
+            '仪表盘':     [svgIcon('<path d="M4 13h3v7H4z" fill="#fff" stroke="none"/><path d="M10.5 4h3v16h-3z" fill="#fff" stroke="none"/><path d="M17 9h3v11h-3z" fill="#fff" stroke="none"/>'), 'indigo'],
+            '系统设置':   [svgIcon('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/>'), 'blue'],
+            '监控端设置': [svgIcon('<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/>'), 'teal'],
+            '通道配置':   [svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8" fill="#fff" stroke="none"/><circle cx="15" cy="12" r="1.8" fill="#fff" stroke="none"/><circle cx="8" cy="17" r="1.8" fill="#fff" stroke="none"/>'), 'violet'],
+            '微信二维码': ['<img src="images/wechat.png" alt="微信" style="width:22px;height:22px;border-radius:6px;display:block">', ''],
+            '支付宝二维码':['<img src="images/alipay.png" alt="支付宝" style="width:22px;height:22px;border-radius:6px;display:block">', ''],
+            '订单列表':   [svgIcon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>'), 'orange'],
+            'Api说明':    [svgIcon('<path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13 5l-2.5 14"/>'), 'purple'],
+            '添加':       [svgIcon('<path d="M12 5v14M5 12h14"/>'), 'green'],
+            '管理':       [svgIcon('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="#fff" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="#fff" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="#fff" stroke="none"/>'), 'orange']
+        };
+        var m = map[name] || [svgIcon('<rect x="4" y="4" width="16" height="16" rx="3"/>'), 'blue'];
+        return '<i class="nav-ico '+m[1]+'">'+m[0]+'</i>';
+    }
+    // 打开子页面：加载后注入统一页头（main.html 自带页头，跳过）
+    function openPage(url, title){
+        // 切换页面时内容区滚回顶部
+        $('.layui-body').scrollTop(0);
+        $('#LAY_preview').load(url, function(){
+            if (url.indexOf('main.html') >= 0 || !title) return;
+            var head = '<div class="sub-head"><div class="sub-head-title">'+title+'</div>'+
+                       '<div class="sub-head-sub">小罗斯监控 · 管理后台</div></div>';
+            $('#LAY_preview').prepend(head);
+            if (window.layui && layui.form) layui.form.render();
+            // 页面内容加载完成后再次确保从顶部开始
+            $('.layui-body').scrollTop(0);
+        });
+    }
+    function navHref(url, title){
+        return "openPage('"+url+"','"+title+"');";
+    }
+
+    // 子页面加载禁用浏览器缓存，保证改版立即生效
+    $.ajaxSetup({ cache: false });
+
+    $("#LAY_preview").load("main.html");
+
+    /* ===== 移动端侧栏抽屉 ===== */
+    function closeSide(){
+        document.body.classList.remove('site-mobile');
+    }
+    function toggleSide(){
+        document.body.classList.toggle('site-mobile');
+    }
+    document.addEventListener('click', function(e){
+        if (e.target.closest('#menuToggle')) { toggleSide(); return; }
+        if (e.target.closest('#sideMask')) { closeSide(); return; }
+        // 手机点菜单项后自动收起
+        if (window.innerWidth <= 900 && e.target.closest('#v_menu a')) {
+            setTimeout(closeSide, 120);
+        }
+    });
+    window.addEventListener('resize', function(){
+        if (window.innerWidth > 900) closeSide();
+    });
+
+    $.post("getMenu", function(data){
+        if (data == null || data == "" || data.code == -1) {
+            window.location.href = "index.html";
+            return;
+        }
+        // 更新检测
+        setTimeout(function(){
+            if (window.layer) {
+                $.post("admin/index/checkUpdate", function(d){
+                    if (d.code == 1) {
+                        layer.confirm(d.msg, {btn:['去看看','算啦'], title:'发现新版本'}, function(){
+                            window.location.href = d.data;
+                        });
+                    }
+                });
+            }
+        }, 2000);
+
+        var html = "";
+        for (var i = 0; i < data.length; i++) {
+            if (data[i].type == "menu") {
+                html += '<li class="layui-nav-item layui-nav-itemed">';
+                html += '<a href="javascript:;">'+menuIcon(data[i].name)+'<span>'+data[i].name+'</span></a>';
+                html += '<dl class="layui-nav-child">';
+                for (var j = 0; j < data[i].node.length; j++) {
+                    var subTitle = data[i].name + ' · ' + data[i].node[j].name;
+                    html += '<dd><a href="javascript:;" onclick="'+navHref(data[i].node[j].url, subTitle)+'">'+data[i].node[j].name+'</a></dd>';
+                }
+                html += '</dl></li>';
+            } else {
+                html += '<li class="layui-nav-item"><a href="javascript:;" onclick="'+navHref(data[i].url, data[i].name)+'">'+menuIcon(data[i].name)+'<span>'+data[i].name+'</span></a></li>';
+            }
+        }
+        $("#v_menu").html(html);
+        if (window.layui && layui.element) layui.element.render('nav');
+    });
+
+    // 移动端侧栏展开
+    $('.site-tree-mobile').on('click', function(){
+        $('body').toggleClass('site-mobile');
+    });
+</script>
+</body>
+</html>
